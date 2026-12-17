@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Spiele eine Runde Tetris, Snake oder Pac-Man auf Milo Games.">
-  <meta name="theme-color" content="#160909">
+  <meta name="theme-color" content="#ffdc27">
   <title>Milo Games – Kleine Spiele, große Pausen</title>
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #160909;
-      color: #fff5df;
+      background: #ffdc27;
+      color: #211512;
     }
 
     * {
@@ -22,10 +22,7 @@
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      background:
-        radial-gradient(ellipse at 12% 0%, rgb(239 35 48 / 25%), transparent 34rem),
-        radial-gradient(ellipse at 92% 18%, rgb(255 191 0 / 11%), transparent 30rem),
-        #160909;
+      background: #ffdc27;
     }
 
     .page {
@@ -38,7 +35,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 28px 0;
-      border-bottom: 1px solid rgb(255 196 0 / 18%);
+      border-bottom: 3px solid #211512;
     }
 
     .brand {
@@ -57,13 +54,15 @@
       width: 35px;
       height: 35px;
       place-items: center;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #ff3b32, #d30d22);
-      box-shadow: 0 7px 24px rgb(239 35 48 / 36%);
+      border: 2px solid #211512;
+      border-radius: 4px;
+      background: #ed2634;
+      color: #ffe55c;
+      box-shadow: 4px 4px 0 #211512;
     }
 
     .top-note {
-      color: #d3bda5;
+      color: #4a2b1d;
       font-size: 0.88rem;
     }
 
@@ -76,7 +75,7 @@
       align-items: center;
       gap: 8px;
       margin: 0 0 20px;
-      color: #ffd84a;
+      color: #c51e2d;
       font-size: 0.77rem;
       font-weight: 800;
       letter-spacing: 0.14em;
@@ -87,8 +86,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #ff3932;
-      box-shadow: 0 0 14px #ff3932;
+      background: #211512;
+      box-shadow: 2px 2px 0 #ed2634;
       content: "";
     }
 
@@ -102,13 +101,13 @@
     }
 
     h1 span {
-      color: #ffd52f;
+      color: #d51f2d;
     }
 
     .intro {
       max-width: 570px;
       margin: 22px 0 0;
-      color: #d2c0ab;
+      color: #4a2b1d;
       font-size: clamp(1rem, 2vw, 1.12rem);
       line-height: 1.7;
     }
@@ -128,7 +127,7 @@
     }
 
     .game-count {
-      color: #b19d87;
+      color: #63442b;
       font-size: 0.86rem;
     }
 
@@ -141,22 +140,22 @@
     .game-card {
       position: relative;
       display: flex;
-      min-height: 300px;
+      min-height: 340px;
       flex-direction: column;
       overflow: hidden;
       padding: 23px;
-      border: 1px solid rgb(255 211 47 / 23%);
-      border-radius: 22px;
+      border: 3px solid #211512;
+      border-radius: 5px;
       color: #fff;
       text-decoration: none;
-      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      box-shadow: 5px 5px 0 #211512;
     }
 
     .game-card::before {
       position: absolute;
       z-index: 1;
       inset: 0;
-      background: linear-gradient(180deg, rgb(5 8 16 / 17%) 0%, rgb(5 8 16 / 6%) 34%, rgb(5 8 16 / 87%) 100%);
+      background: rgb(5 8 16 / 14%);
       content: "";
       pointer-events: none;
     }
@@ -173,7 +172,6 @@
       height: 100%;
       object-fit: cover;
       opacity: 0.94;
-      transition: transform 350ms ease, opacity 350ms ease;
     }
 
     .game-art--tetris img {
@@ -189,24 +187,13 @@
       object-position: center;
     }
 
-    .game-card--snake::before {
-      background: linear-gradient(180deg, rgb(5 8 16 / 12%) 0%, rgb(5 8 16 / 5%) 42%, rgb(5 8 16 / 72%) 100%);
-    }
-
     .game-card:hover {
-      transform: translateY(-5px);
-      border-color: rgb(255 211 47 / 70%);
-      box-shadow: 0 22px 55px rgb(0 0 0 / 45%), 0 0 24px rgb(239 35 48 / 14%);
-    }
-
-    .game-card:hover .game-art img {
-      transform: scale(1.055);
-      opacity: 1;
+      box-shadow: 8px 8px 0 #ed2634;
     }
 
     .game-card:focus-visible {
-      outline: 3px solid #fff;
-      outline-offset: 4px;
+      outline: 3px dashed #ed2634;
+      outline-offset: 5px;
     }
 
     .card-top {
@@ -222,11 +209,10 @@
       width: 53px;
       height: 53px;
       place-items: center;
-      border: 1px solid rgb(255 255 255 / 17%);
-      border-radius: 16px;
-      background: rgb(20 8 8 / 70%);
-      box-shadow: 0 5px 18px rgb(0 0 0 / 18%);
-      backdrop-filter: blur(8px);
+      border: 2px solid #ffdc27;
+      border-radius: 4px;
+      background: #211512;
+      box-shadow: 3px 3px 0 #211512;
     }
 
     .tetromino-icon {
@@ -253,16 +239,16 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: conic-gradient(from 48deg, transparent 0deg 84deg, #ffdf36 84deg 360deg);
-      filter: drop-shadow(0 0 8px rgb(255 223 54 / 55%));
+      background: #ffdf36;
+      clip-path: polygon(50% 50%, 100% 22%, 100% 0, 100% 100%, 100% 78%);
     }
 
     .game-tag {
       padding: 7px 10px;
-      border: 1px solid rgb(255 211 47 / 42%);
-      border-radius: 999px;
-      background: rgb(25 8 8 / 58%);
-      color: #ffe895;
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #ffdc27;
+      color: #211512;
       font-size: 0.7rem;
       font-weight: 750;
       letter-spacing: 0.06em;
@@ -272,8 +258,10 @@
     .card-copy {
       position: relative;
       z-index: 2;
-      margin-top: auto;
-      padding-top: 54px;
+      margin: auto -23px -23px;
+      padding: 18px 23px 20px;
+      border-top: 3px solid #ed2634;
+      background: #211512;
     }
 
     .card-copy h3 {
@@ -294,27 +282,19 @@
       align-items: center;
       gap: 8px;
       padding: 9px 13px;
-      border: 1px solid rgb(255 217 66 / 70%);
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ffe34f, #ffb900);
-      color: #35100b;
-      backdrop-filter: blur(6px);
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #ed2634;
+      color: #fff0a1;
+      box-shadow: 3px 3px 0 #211512;
       font-size: 0.88rem;
       font-weight: 750;
     }
 
-    .play-link .arrow {
-      transition: transform 180ms ease;
-    }
-
-    .game-card:hover .play-link .arrow {
-      transform: translateX(4px);
-    }
-
     footer {
       padding: 22px 0 30px;
-      border-top: 1px solid rgb(255 196 0 / 18%);
-      color: #b59c83;
+      border-top: 3px solid #211512;
+      color: #63442b;
       font-size: 0.82rem;
     }
 
@@ -324,7 +304,7 @@
       }
 
       .game-card {
-        min-height: 245px;
+        min-height: 300px;
       }
     }
 
@@ -351,7 +331,7 @@
       }
 
       .game-card {
-        min-height: 220px;
+        min-height: 290px;
       }
 
       .section-heading {
@@ -360,12 +340,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
+      * { scroll-behavior: auto !important; }
     }
   </style>
 </head>
