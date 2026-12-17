@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Spiele eine Runde Tetris, Snake oder Pac-Man auf Milo Games.">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#160909">
   <title>Milo Games – Kleine Spiele, große Pausen</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1020;
-      color: #f7f8ff;
+      background: #160909;
+      color: #fff5df;
     }
 
     * {
@@ -23,9 +23,9 @@
       min-height: 100vh;
       margin: 0;
       background:
-        radial-gradient(ellipse at 12% 0%, rgb(91 67 220 / 18%), transparent 34rem),
-        radial-gradient(ellipse at 92% 18%, rgb(15 186 190 / 10%), transparent 30rem),
-        #0b1020;
+        radial-gradient(ellipse at 12% 0%, rgb(239 35 48 / 25%), transparent 34rem),
+        radial-gradient(ellipse at 92% 18%, rgb(255 191 0 / 11%), transparent 30rem),
+        #160909;
     }
 
     .page {
@@ -38,7 +38,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 28px 0;
-      border-bottom: 1px solid rgb(255 255 255 / 9%);
+      border-bottom: 1px solid rgb(255 196 0 / 18%);
     }
 
     .brand {
@@ -58,12 +58,12 @@
       height: 35px;
       place-items: center;
       border-radius: 11px;
-      background: linear-gradient(135deg, #8b5cf6, #4f46e5);
-      box-shadow: 0 7px 24px rgb(99 85 239 / 35%);
+      background: linear-gradient(135deg, #ff3b32, #d30d22);
+      box-shadow: 0 7px 24px rgb(239 35 48 / 36%);
     }
 
     .top-note {
-      color: #a4acc4;
+      color: #d3bda5;
       font-size: 0.88rem;
     }
 
@@ -76,7 +76,7 @@
       align-items: center;
       gap: 8px;
       margin: 0 0 20px;
-      color: #a99aff;
+      color: #ffd84a;
       font-size: 0.77rem;
       font-weight: 800;
       letter-spacing: 0.14em;
@@ -87,28 +87,28 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #8b77ff;
-      box-shadow: 0 0 14px #8b77ff;
+      background: #ff3932;
+      box-shadow: 0 0 14px #ff3932;
       content: "";
     }
 
     h1 {
-      max-width: 720px;
+      max-width: 920px;
       margin: 0;
-      font-size: clamp(2.7rem, 7vw, 5rem);
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
       font-weight: 850;
       letter-spacing: -0.065em;
       line-height: 0.99;
     }
 
     h1 span {
-      color: #9c8bff;
+      color: #ffd52f;
     }
 
     .intro {
       max-width: 570px;
       margin: 22px 0 0;
-      color: #aab2c9;
+      color: #d2c0ab;
       font-size: clamp(1rem, 2vw, 1.12rem);
       line-height: 1.7;
     }
@@ -128,7 +128,7 @@
     }
 
     .game-count {
-      color: #828ba5;
+      color: #b19d87;
       font-size: 0.86rem;
     }
 
@@ -145,7 +145,7 @@
       flex-direction: column;
       overflow: hidden;
       padding: 23px;
-      border: 1px solid rgb(255 255 255 / 16%);
+      border: 1px solid rgb(255 211 47 / 23%);
       border-radius: 22px;
       color: #fff;
       text-decoration: none;
@@ -195,8 +195,8 @@
 
     .game-card:hover {
       transform: translateY(-5px);
-      border-color: rgb(255 255 255 / 48%);
-      box-shadow: 0 22px 55px rgb(0 0 0 / 38%);
+      border-color: rgb(255 211 47 / 70%);
+      box-shadow: 0 22px 55px rgb(0 0 0 / 45%), 0 0 24px rgb(239 35 48 / 14%);
     }
 
     .game-card:hover .game-art img {
@@ -224,7 +224,7 @@
       place-items: center;
       border: 1px solid rgb(255 255 255 / 17%);
       border-radius: 16px;
-      background: rgb(5 8 16 / 46%);
+      background: rgb(20 8 8 / 70%);
       box-shadow: 0 5px 18px rgb(0 0 0 / 18%);
       backdrop-filter: blur(8px);
     }
@@ -240,13 +240,13 @@
     .tetromino-icon span {
       border: 1px solid rgb(255 255 255 / 52%);
       border-radius: 2px;
-      background: #25c9df;
+      background: #ffca28;
       box-shadow: inset 0 2px 3px rgb(255 255 255 / 28%);
     }
 
     .tetromino-icon span:nth-child(2),
     .tetromino-icon span:nth-child(3) {
-      background: #a64ce8;
+      background: #f32d32;
     }
 
     .pacman-icon {
@@ -259,10 +259,10 @@
 
     .game-tag {
       padding: 7px 10px;
-      border: 1px solid rgb(255 255 255 / 20%);
+      border: 1px solid rgb(255 211 47 / 42%);
       border-radius: 999px;
-      background: rgb(0 0 0 / 12%);
-      color: rgb(255 255 255 / 90%);
+      background: rgb(25 8 8 / 58%);
+      color: #ffe895;
       font-size: 0.7rem;
       font-weight: 750;
       letter-spacing: 0.06em;
@@ -284,7 +284,7 @@
 
     .card-copy p {
       margin: 7px 0 18px;
-      color: rgb(255 255 255 / 78%);
+      color: rgb(255 245 223 / 86%);
       font-size: 0.91rem;
       line-height: 1.5;
     }
@@ -294,9 +294,10 @@
       align-items: center;
       gap: 8px;
       padding: 9px 13px;
-      border: 1px solid rgb(255 255 255 / 22%);
+      border: 1px solid rgb(255 217 66 / 70%);
       border-radius: 999px;
-      background: rgb(255 255 255 / 10%);
+      background: linear-gradient(135deg, #ffe34f, #ffb900);
+      color: #35100b;
       backdrop-filter: blur(6px);
       font-size: 0.88rem;
       font-weight: 750;
@@ -312,8 +313,8 @@
 
     footer {
       padding: 22px 0 30px;
-      border-top: 1px solid rgb(255 255 255 / 9%);
-      color: #77819d;
+      border-top: 1px solid rgb(255 196 0 / 18%);
+      color: #b59c83;
       font-size: 0.82rem;
     }
 
