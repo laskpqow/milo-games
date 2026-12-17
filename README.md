@@ -1,6 +1,6 @@
 # Milo Games
 
-Eine öffentliche Spiele-Website mit GitHub Pages. Die Startseite liegt in `index.html`; die unveränderten Einzelspiele liegen im Ordner `games/`.
+Eine öffentliche Spiele-Website mit GitHub Pages. Die Startseite liegt in `index.html`, ihre Spielvorschauen in `assets/` und die unveränderten Einzelspiele im Ordner `games/`.
 
 ## Spiele hinzufügen
 

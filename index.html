@@ -141,34 +141,67 @@
     .game-card {
       position: relative;
       display: flex;
-      min-height: 265px;
+      min-height: 300px;
       flex-direction: column;
       overflow: hidden;
       padding: 23px;
-      border: 1px solid rgb(255 255 255 / 13%);
-      border-radius: 20px;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 22px;
       color: #fff;
       text-decoration: none;
       transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .game-card::after {
+    .game-card::before {
       position: absolute;
-      right: -36px;
-      bottom: -62px;
-      width: 190px;
-      height: 190px;
-      border: 1px solid rgb(255 255 255 / 13%);
-      border-radius: 50%;
-      box-shadow: 0 0 0 22px rgb(255 255 255 / 4%), 0 0 0 46px rgb(255 255 255 / 3%);
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(180deg, rgb(5 8 16 / 17%) 0%, rgb(5 8 16 / 6%) 34%, rgb(5 8 16 / 87%) 100%);
       content: "";
       pointer-events: none;
     }
 
+    .game-art {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #101725;
+    }
+
+    .game-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.94;
+      transition: transform 350ms ease, opacity 350ms ease;
+    }
+
+    .game-art--tetris img {
+      object-position: center 70%;
+    }
+
+    .game-art--snake img {
+      object-position: center top;
+      filter: brightness(1.2) saturate(1.05);
+    }
+
+    .game-art--pacman img {
+      object-position: center;
+    }
+
+    .game-card--snake::before {
+      background: linear-gradient(180deg, rgb(5 8 16 / 12%) 0%, rgb(5 8 16 / 5%) 42%, rgb(5 8 16 / 72%) 100%);
+    }
+
     .game-card:hover {
       transform: translateY(-5px);
-      border-color: rgb(255 255 255 / 35%);
-      box-shadow: 0 18px 48px rgb(0 0 0 / 25%);
+      border-color: rgb(255 255 255 / 48%);
+      box-shadow: 0 22px 55px rgb(0 0 0 / 38%);
+    }
+
+    .game-card:hover .game-art img {
+      transform: scale(1.055);
+      opacity: 1;
     }
 
     .game-card:focus-visible {
@@ -176,19 +209,9 @@
       outline-offset: 4px;
     }
 
-    .game-card--tetris {
-      background: linear-gradient(145deg, #164c70, #176b83 58%, #153b60);
-    }
-
-    .game-card--snake {
-      background: linear-gradient(145deg, #145d49, #16805f 58%, #174e4a);
-    }
-
-    .game-card--pacman {
-      background: linear-gradient(145deg, #825017, #a46a13 58%, #704017);
-    }
-
     .card-top {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -201,8 +224,37 @@
       place-items: center;
       border: 1px solid rgb(255 255 255 / 17%);
       border-radius: 16px;
-      background: rgb(255 255 255 / 12%);
-      font-size: 1.75rem;
+      background: rgb(5 8 16 / 46%);
+      box-shadow: 0 5px 18px rgb(0 0 0 / 18%);
+      backdrop-filter: blur(8px);
+    }
+
+    .tetromino-icon {
+      display: grid;
+      grid-template-columns: repeat(2, 13px);
+      grid-template-rows: repeat(2, 13px);
+      gap: 2px;
+      transform: rotate(-12deg);
+    }
+
+    .tetromino-icon span {
+      border: 1px solid rgb(255 255 255 / 52%);
+      border-radius: 2px;
+      background: #25c9df;
+      box-shadow: inset 0 2px 3px rgb(255 255 255 / 28%);
+    }
+
+    .tetromino-icon span:nth-child(2),
+    .tetromino-icon span:nth-child(3) {
+      background: #a64ce8;
+    }
+
+    .pacman-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: conic-gradient(from 48deg, transparent 0deg 84deg, #ffdf36 84deg 360deg);
+      filter: drop-shadow(0 0 8px rgb(255 223 54 / 55%));
     }
 
     .game-tag {
@@ -219,9 +271,9 @@
 
     .card-copy {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       margin-top: auto;
-      padding-top: 40px;
+      padding-top: 54px;
     }
 
     .card-copy h3 {
@@ -241,15 +293,20 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid rgb(255 255 255 / 22%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 10%);
+      backdrop-filter: blur(6px);
       font-size: 0.88rem;
       font-weight: 750;
     }
 
-    .play-link span {
+    .play-link .arrow {
       transition: transform 180ms ease;
     }
 
-    .game-card:hover .play-link span {
+    .game-card:hover .play-link .arrow {
       transform: translateX(4px);
     }
 
@@ -333,18 +390,20 @@
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
+            <span class="game-art game-art--tetris" aria-hidden="true"><img src="./assets/tetris-preview.jpeg" alt=""></span>
             <div class="card-top">
-              <span class="game-icon" aria-hidden="true">🧩</span>
+              <span class="game-icon" aria-hidden="true"><span class="tetromino-icon"><span></span><span></span><span></span><span></span></span></span>
               <span class="game-tag">Arcade</span>
             </div>
             <div class="card-copy">
               <h3>Tetris</h3>
               <p>Ordne die fallenden Blöcke und räume Reihen ab.</p>
-              <span class="play-link">Jetzt spielen <span aria-hidden="true">→</span></span>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
 
           <a class="game-card game-card--snake" href="./games/snake_pixel_edition.html">
+            <span class="game-art game-art--snake" aria-hidden="true"><img src="./assets/snake-preview.jpeg" alt=""></span>
             <div class="card-top">
               <span class="game-icon" aria-hidden="true">🐍</span>
               <span class="game-tag">Klassiker</span>
@@ -352,19 +411,20 @@
             <div class="card-copy">
               <h3>Snake</h3>
               <p>Sammle Pixel für Pixel – und pass auf deinen Schwanz auf.</p>
-              <span class="play-link">Jetzt spielen <span aria-hidden="true">→</span></span>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
 
           <a class="game-card game-card--pacman" href="./games/pac-man.html">
+            <span class="game-art game-art--pacman" aria-hidden="true"><img src="./assets/pacman-preview.webp" alt=""></span>
             <div class="card-top">
-              <span class="game-icon" aria-hidden="true">🟡</span>
+              <span class="game-icon" aria-hidden="true"><span class="pacman-icon"></span></span>
               <span class="game-tag">Klassiker</span>
             </div>
             <div class="card-copy">
               <h3>Pac-Man</h3>
               <p>Friss alle Punkte und weich den Geistern aus.</p>
-              <span class="play-link">Jetzt spielen <span aria-hidden="true">→</span></span>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
         </div>
