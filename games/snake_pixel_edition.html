@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake – Pixel Edition</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b1220;color:#eef4ff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:20px}
+.game{width:min(100%,520px)}
+.top{display:flex;justify-content:space-between;font: bold 22px monospace;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto;background:#101827;border:1px solid #354052;border-radius:8px;image-rendering:pixelated}
+.controls{display:flex;justify-content:center;gap:10px;margin:12px 0}
+button{border:1px solid #53647a;border-radius:7px;background:#26364b;color:white;padding:11px 16px;font-weight:bold;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(1.2)}
+.overlay{position:absolute;inset:0;background:#101827ed;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border-radius:8px}
+.wrap{position:relative}
+.panel{width:100%;max-width:310px;animation:enter .45s ease-out}
+.primary{background:#20bd91;color:#092b26;border:0;width:100%;margin-top:14px}
+.title{font-size:clamp(34px,9vw,52px);font-weight:1000;color:#ff555b;text-shadow:0 0 20px #ff333377;animation:pulse 1s infinite alternate}
+.small{color:#9eabc0;font-size:13px}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin:10px auto}
+.dpad button{padding:9px;font-size:20px}
+@keyframes enter{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{to{transform:scale(1.05);text-shadow:0 0 28px #ff3333}}
+</style>
+</head>
+<body>
+<main class="game">
+  <div class="top">
+    <div>SCORE: <span id="score">0</span></div>
+    <div>BEST: <span id="best">0</span></div>
+  </div>
+  <div class="wrap">
+    <canvas id="board" width="480" height="480" aria-label="Snake Spielfeld"></canvas>
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <div style="font-size:52px">🐍</div>
+        <h1 style="margin:8px 0">SNAKE</h1>
+        <p class="small">PIXEL EDITION</p>
+        <button class="primary" id="start">▶ Spielen</button>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="pause">Ⅱ Pause</button>
+    <button id="restart">↻ Neustart</button>
+  </div>
+  <p class="small" style="display:flex;justify-content:space-between"><span>🔴 Apfel +1</span><span>⭐ Stern +3</span></p>
+  <p class="small" style="text-align:center">Pfeiltasten / WASD oder Touch-Steuerung</p>
+  <div class="dpad">
+    <span></span><button data-dir="up">▲</button><span></span>
+    <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+  </div>
+  <p id="message" class="small" style="text-align:center">Bereit zum Spielen!</p>
+</main>
+<script>
+(() => {
+  const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+  const overlay=document.getElementById('overlay'),scoreEl=document.getElementById('score');
+  const bestEl=document.getElementById('best'),message=document.getElementById('message');
+  const SIZE=24,CELL=20;
+  let snake,dir,next,food,star,score=0,best=0,speed=180;
+  let playing=false,paused=false,last=0,acc=0,raf;
+
+  function occupied(x,y){
+    return snake.some(p=>p.x===x&&p.y===y) ||
+      (food&&food.x===x&&food.y===y) ||
+      (star&&star.x===x&&star.y===y);
+  }
+  function place(){
+    let p;
+    do{p={x:Math.floor(Math.random()*SIZE),y:Math.floor(Math.random()*SIZE)}}
+    while(occupied(p.x,p.y));
+    return p;
+  }
+  function updateScore(){
+    scoreEl.textContent=score;
+    bestEl.textContent=best;
+  }
+  function reset(){
+    playing=false;paused=false;score=0;speed=180;acc=0;last=0;star=null;
+    // Kopf oben, Körper darunter: die Startbewegung nach oben ist frei.
+    snake=[{x:3,y:17},{x:3,y:18},{x:3,y:19}];
+    dir={x:0,y:-1};next={...dir};food=place();
+    updateScore();draw();
+    overlay.style.display='flex';
+    overlay.innerHTML='<div class="panel"><div style="font-size:52px">🐍</div><h1 style="margin:8px 0">SNAKE</h1><p class="small">PIXEL EDITION</p><button class="primary" id="start">▶ Spielen</button></div>';
+    document.getElementById('start').addEventListener('click',start);
+    message.textContent='Bereit zum Spielen!';
+    document.getElementById('pause').textContent='Ⅱ Pause';
+  }
+  function start(){
+    if(playing)return;
+    playing=true;paused=false;last=0;overlay.style.display='none';
+    message.textContent='Viel Erfolg!';
+  }
+  function gameOver(){
+    playing=false;
+    overlay.style.display='flex';
+    overlay.innerHTML=`<div class="panel">
+      <div style="font-size:48px">💀</div>
+      <div class="title">GAME OVER</div>
+      <p class="small">DEIN SCORE</p>
+      <div style="font-size:48px;font-weight:900">${score}</div>
+      <p style="color:#ffd05c">🏆 BEST: ${best}</p>
+      <button class="primary" id="continue">▶ Weiter spielen</button>
+      <button style="width:100%;margin-top:8px" id="again">↻ Neu starten</button>
+    </div>`;
+    document.getElementById('continue').addEventListener('click',()=>{reset();start()});
+    document.getElementById('again').addEventListener('click',()=>{reset();start()});
+    message.textContent='Game Over!';
+  }
+  function draw(){
+    ctx.fillStyle='#101827';ctx.fillRect(0,0,480,480);
+    if(food){
+      const x=(food.x+.5)*CELL,y=(food.y+.5)*CELL;
+      ctx.save();ctx.shadowColor='#ff394b';ctx.shadowBlur=15;
+      ctx.fillStyle='#f04450';ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.fillStyle='#46cf91';ctx.fillRect(x+1,y-12,5,4);ctx.restore();
+    }
+    if(star){
+      const age=performance.now()-star.born;
+      if(age<5000 && (age<3000 || Math.floor(age/180)%2===0)){
+        const x=(star.x+.5)*CELL,y=(star.y+.5)*CELL;
+        ctx.save();ctx.shadowColor='#ffba36';ctx.shadowBlur=17;ctx.fillStyle='#ffc83d';
+        ctx.beginPath();
+        for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?6:11;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}
+        ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';
+        ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('×3',x,y+3);ctx.restore();
+      }
+    }
+    snake.forEach((p,i)=>{
+      const x=p.x*CELL,y=p.y*CELL;
+      ctx.fillStyle=i===0?'#20bd91':'#32cf9c';ctx.fillRect(x+1,y+1,18,18);
+      if(i===0){
+        ctx.fillStyle='#e3fff6';
+        if(dir.x!==0){
+          const ex=x+(dir.x>0?14:3);ctx.fillRect(ex,y+5,4,4);ctx.fillRect(ex,y+12,4,4);
+          ctx.fillStyle='#102d32';ctx.fillRect(ex+1,y+6,2,2);ctx.fillRect(ex+1,y+13,2,2);
+        }else{
+          const ey=y+(dir.y>0?14:3);ctx.fillRect(x+5,ey,4,4);ctx.fillRect(x+12,ey,4,4);
+          ctx.fillStyle='#102d32';ctx.fillRect(x+6,ey+1,2,2);ctx.fillRect(x+13,ey+1,2,2);
+        }
+      }
+    });
+  }
+  function tick(){
+    dir={...next};
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=SIZE||head.y>=SIZE){gameOver();return}
+    const eat=food&&head.x===food.x&&head.y===food.y;
+    const take=star&&head.x===star.x&&head.y===star.y;
+    const bodyToCheck=(eat||take)?snake:snake.slice(0,-1);
+    if(bodyToCheck.some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
+    snake.unshift(head);
+    if(eat){
+      score++;food=place();
+      if(score%5===0&&!star){star={...place(),born:performance.now()};message.textContent='⭐ Ein Stern ist erschienen!'}
+    }else if(take){
+      score+=3;star=null;message.textContent='⭐ Stern gesammelt: +3!';
+    }else snake.pop();
+    if(star&&performance.now()-star.born>=5000){star=null;message.textContent='Der Stern ist verschwunden.'}
+    best=Math.max(best,score);speed=Math.max(65,180-score*4);updateScore();
+  }
+  function loop(t){
+    raf=requestAnimationFrame(loop);
+    if(playing&&!paused){
+      if(!last)last=t;
+      acc+=Math.min(t-last,100);last=t;
+      if(acc>=speed){acc%=speed;tick()}
+    }else last=t;
+    draw();
+  }
+  function changeDirection(name){
+    if(!playing||paused)return;
+    const v={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];
+    if(v&&!(v.x===-dir.x&&v.y===-dir.y))next=v;
+  }
+  document.getElementById('pause').addEventListener('click',()=>{
+    if(!playing)return;paused=!paused;
+    document.getElementById('pause').textContent=paused?'▶ Weiter':'Ⅱ Pause';
+    message.textContent=paused?'Pausiert':'Weiter geht’s!';
+  });
+  document.getElementById('restart').addEventListener('click',reset);
+  document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>changeDirection(b.dataset.dir)));
+  window.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    const d={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];
+    if(d){e.preventDefault();changeDirection(d)}
+    if(k===' '){e.preventDefault();if(!playing)start();else{paused=!paused;message.textContent=paused?'Pausiert':'Weiter geht’s!'}}
+  });
+  reset();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
