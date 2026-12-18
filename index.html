@@ -150,6 +150,78 @@
       font-size: 0.9rem;
     }
 
+    .ideas-section {
+      margin-top: 72px;
+      padding: 26px;
+      border: 3px solid #211512;
+      border-radius: 5px;
+      background: #ffe978;
+      box-shadow: 5px 5px 0 #211512;
+    }
+
+    .ideas-section h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+
+    .ideas-section > p {
+      max-width: 600px;
+      color: #4a2b1d;
+      line-height: 1.6;
+    }
+
+    .ideas-form label {
+      display: block;
+      margin: 15px 0 6px;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .ideas-form input,
+    .ideas-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #fff9db;
+      color: #211512;
+      font: inherit;
+    }
+
+    .ideas-form textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .ideas-form button {
+      margin-top: 14px;
+      padding: 11px 16px;
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #ed2634;
+      color: #fff0a1;
+      box-shadow: 3px 3px 0 #211512;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ideas-status {
+      min-height: 1.4em;
+      margin-bottom: 0;
+      color: #4a2b1d;
+      font-weight: 700;
+    }
+
+    .ideas-honeypot {
+      position: absolute;
+      left: -10000px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
     main {
       padding: clamp(56px, 10vw, 112px) 0 88px;
     }
@@ -659,6 +731,23 @@
           </a>
         </div>
       </section>
+
+      <section class="ideas-section" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading">Hast du eine Spielidee?</h2>
+        <p>Schick mir deinen Vorschlag! Die Nachricht wird privat per E-Mail weitergeleitet und nicht auf der Website veröffentlicht.</p>
+        <form class="ideas-form" id="ideasForm">
+          <label for="ideaName">Dein Name (optional)</label>
+          <input id="ideaName" name="name" type="text" maxlength="60" autocomplete="name">
+          <label for="ideaMessage">Deine Spielidee</label>
+          <textarea id="ideaMessage" name="message" maxlength="1500" required></textarea>
+          <div class="ideas-honeypot" aria-hidden="true">
+            <label for="ideaWebsite">Website</label>
+            <input id="ideaWebsite" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit">Idee senden</button>
+          <p class="ideas-status" id="ideasStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
     </main>
 
     <footer>Mit Liebe gebaut für die nächste Spielpause.</footer>
@@ -717,6 +806,35 @@
         localStorage.setItem(storageKey, name);
         updateNameButton(name);
         gate.classList.remove("is-open");
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const FORM_ENDPOINT = "https://formspree.io/f/mqpbddya";
+      const form = document.getElementById("ideasForm");
+      const status = document.getElementById("ideasStatus");
+      const button = form.querySelector("button[type=submit]");
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (form.elements._gotcha.value) return;
+        button.disabled = true;
+        status.textContent = "Deine Idee wird gesendet …";
+        try {
+          const response = await fetch(FORM_ENDPOINT, {
+            method: "POST",
+            body: new FormData(form),
+            headers: { Accept: "application/json" }
+          });
+          if (!response.ok) throw new Error("Die Nachricht konnte nicht gesendet werden.");
+          form.reset();
+          status.textContent = "Danke! Deine Spielidee wurde gesendet.";
+        } catch {
+          status.textContent = "Senden fehlgeschlagen. Bitte versuche es später erneut.";
+        } finally {
+          button.disabled = false;
+        }
       });
     })();
   </script>
