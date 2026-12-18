@@ -1,0 +1,591 @@
+
+
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Block Breaker</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;padding:12px;
+
+ background:#080d1b;color:white;
+
+ font-family:Arial,sans-serif;
+
+ display:flex;flex-direction:column;
+
+ align-items:center;
+
+}
+
+h1{font-size:23px;margin:5px 0 12px;color:#42caff}
+
+.hud{
+
+ width:min(100%,420px);
+
+ display:flex;justify-content:space-between;
+
+ font-weight:bold;font-size:13px;
+
+ margin-bottom:10px;
+
+}
+
+canvas{
+
+ width:100%;max-width:420px;height:auto;
+
+ background:#0b1530;border:2px solid #293d68;
+
+ border-radius:12px;touch-action:none;
+
+}
+
+#message{height:30px;text-align:center;padding:8px;font-size:13px}
+
+.buttons,.controls{display:flex;gap:10px;margin:6px;justify-content:center}
+
+button{
+
+ background:#176be7;color:white;border:0;
+
+ padding:11px 17px;border-radius:9px;
+
+ font-size:15px;font-weight:bold;
+
+}
+
+.secondary{background:#374151}
+
+.controls button{font-size:22px;min-width:85px}
+
+.hint{font-size:12px;color:#9eabc5;text-align:center;margin:10px}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>⚡ BLOCK BREAKER</h1>
+
+<div class="hud">
+
+ <span>PUNKTE: <b id="score">0</b></span>
+
+ <span>LEVEL: <b id="level">1</b></span>
+
+ <span>LEBEN: <b id="lives">❤️❤️❤️</b></span>
+
+</div>
+
+<canvas id="game" width="420" height="540"></canvas>
+
+<div id="message">Drücke Start zum Spielen!</div>
+
+<div class="buttons">
+
+ <button id="start">▶ Start</button>
+
+ <button id="pause" class="secondary">Ⅱ Pause</button>
+
+ <button id="reset" class="secondary">↻ Neu</button>
+
+</div>
+
+<div class="controls">
+
+ <button id="left" class="secondary">←</button>
+
+ <button id="right" class="secondary">→</button>
+
+</div>
+
+<div class="hint">
+
+ Tastatur: ← → oder A / D<br>
+
+ Leertaste: Start / Pause<br>
+
+ Du kannst auch die Touch-Steuerung benutzen.
+
+</div>
+
+<script>
+
+const canvas=document.getElementById("game");
+
+const ctx=canvas.getContext("2d");
+
+const W=420,H=540;
+
+const $=id=>document.getElementById(id);
+
+let score=0,level=1,lives=3;
+
+let blocks=[],ball,pad;
+
+let playing=false,paused=false,over=false,attached=true;
+
+let keys={left:false,right:false};
+
+let last=0,raf=0;
+
+const colors=["#ff465d","#ff963c","#ffd447",
+
+"#36df9b","#32b9ff","#a77aff"];
+
+function createLevel(){
+
+ blocks=[];
+
+ let rows=Math.min(4+Math.floor((level-1)/2),7);
+
+ let bw=43,gap=7;
+
+ for(let r=0;r<rows;r++){
+
+  for(let j=0;j<8;j++){
+
+   blocks.push({
+
+    x:14+j*(bw+gap),y:53+r*25,
+
+    w:bw,h:18,color:colors[r%6],
+
+    alive:true,hp:level>3&&r<2?2:1
+
+   });
+
+  }
+
+ }
+
+ pad={x:165,y:500,w:90,h:10};
+
+ ball={x:210,y:489,r:6,vx:0,vy:0};
+
+ attached=true;
+
+}
+
+function hud(){
+
+ $("score").textContent=score;
+
+ $("level").textContent=level;
+
+ $("lives").textContent="❤️".repeat(lives);
+
+}
+
+function message(t){$("message").textContent=t}
+
+function reset(){
+
+ cancelAnimationFrame(raf);
+
+ score=0;level=1;lives=3;
+
+ playing=false;paused=false;over=false;
+
+ createLevel();hud();message("Drücke Start zum Spielen!");
+
+ draw();
+
+}
+
+function start(){
+
+ if(over)return;
+
+ if(paused){
+
+  paused=false;playing=true;last=0;
+
+  message("Weiter geht's!");loop();return;
+
+ }
+
+ if(attached){
+
+  attached=false;
+
+  ball.vx=2.3+(level-1)*.25;
+
+  ball.vy=-3.7-(level-1)*.2;
+
+ }
+
+ playing=true;message("Viel Erfolg!");loop();
+
+}
+
+function round(x,y,w,h,r){
+
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+
+}
+
+function draw(){
+
+ ctx.clearRect(0,0,W,H);
+
+ let grad=ctx.createLinearGradient(0,0,0,H);
+
+ grad.addColorStop(0,"#101d3c");
+
+ grad.addColorStop(1,"#060b18");
+
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+
+ ctx.strokeStyle="#25395e";ctx.lineWidth=2;
+
+ ctx.strokeRect(5,5,W-10,H-10);
+
+ blocks.forEach(b=>{
+
+  if(!b.alive)return;
+
+  ctx.fillStyle=b.color;
+
+  ctx.shadowColor=b.color;ctx.shadowBlur=9;
+
+  round(b.x,b.y,b.w,b.h,4);
+
+  ctx.shadowBlur=0;
+
+  ctx.fillStyle="rgba(255,255,255,.35)";
+
+  round(b.x+3,b.y+2,b.w-6,3,2);
+
+  if(b.hp>1){
+
+   ctx.fillStyle="white";ctx.font="10px Arial";
+
+   ctx.textAlign="center";
+
+   ctx.fillText("2",b.x+b.w/2,b.y+14);
+
+  }
+
+ });
+
+ ctx.shadowColor="#22c7ff";ctx.shadowBlur=14;
+
+ ctx.fillStyle="#22c7ff";
+
+ round(pad.x,pad.y,pad.w,pad.h,6);
+
+ ctx.shadowBlur=0;
+
+ ctx.beginPath();
+
+ ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+
+ ctx.fillStyle="white";
+
+ ctx.shadowColor="white";ctx.shadowBlur=12;
+
+ ctx.fill();ctx.shadowBlur=0;
+
+ ctx.fillStyle="#7895c4";
+
+ ctx.font="bold 10px Arial";
+
+ ctx.textAlign="center";
+
+ ctx.fillText("BLOCK BREAKER",210,27);
+
+}
+
+function move(dt){
+
+ const direction=(keys.right?1:0)-(keys.left?1:0);
+
+ if(direction){
+
+  pad.x=Math.max(9,Math.min(W-pad.w-9,
+
+   pad.x+direction*350*dt));
+
+  if(attached)ball.x=pad.x+pad.w/2;
+
+ }
+
+}
+
+function collide(){
+
+ if(ball.x<ball.r+7){
+
+  ball.x=ball.r+7;ball.vx=Math.abs(ball.vx);
+
+ }
+
+ if(ball.x>W-ball.r-7){
+
+  ball.x=W-ball.r-7;ball.vx=-Math.abs(ball.vx);
+
+ }
+
+ if(ball.y<ball.r+7){
+
+  ball.y=ball.r+7;ball.vy=Math.abs(ball.vy);
+
+ }
+
+ if(ball.vy>0&&ball.y+ball.r>=pad.y&&
+
+ ball.y-ball.r<=pad.y+pad.h&&
+
+ ball.x>=pad.x&&ball.x<=pad.x+pad.w){
+
+  ball.y=pad.y-ball.r;
+
+  let hit=(ball.x-(pad.x+pad.w/2))/(pad.w/2);
+
+  let speed=Math.hypot(ball.vx,ball.vy);
+
+  ball.vx=speed*Math.sin(hit*1.05);
+
+  ball.vy=-Math.abs(speed*Math.cos(hit*1.05));
+
+ }
+
+ for(let b of blocks){
+
+  if(!b.alive)continue;
+
+  if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&
+
+     ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+
+   let ox=Math.min(ball.x+ball.r-b.x,
+
+    b.x+b.w-(ball.x-ball.r));
+
+   let oy=Math.min(ball.y+ball.r-b.y,
+
+    b.y+b.h-(ball.y-ball.r));
+
+   if(ox<oy)ball.vx*=-1;
+
+   else ball.vy*=-1;
+
+   b.hp--;
+
+   score+=b.hp===0?10:5;
+
+   if(b.hp===0)b.alive=false;
+
+   hud();break;
+
+  }
+
+ }
+
+ if(ball.y>H+10){
+
+  lives--;hud();
+
+  if(lives<=0){
+
+   over=true;playing=false;
+
+   message("GAME OVER – Punkte: "+score);
+
+   return;
+
+  }
+
+  attached=true;
+
+  ball.x=pad.x+pad.w/2;
+
+  ball.y=pad.y-ball.r;
+
+  ball.vx=0;ball.vy=0;
+
+  playing=false;
+
+  message("Leben verloren! Drücke Start.");
+
+ }
+
+ if(blocks.every(b=>!b.alive)){
+
+  level++;createLevel();playing=false;hud();
+
+  message("LEVEL "+level+" geschafft! Drücke Start.");
+
+ }
+
+}
+
+function frame(t){
+
+ if(!playing)return;
+
+ let dt=Math.min((t-last)/1000||.016,.035);
+
+ last=t;
+
+ move(dt);
+
+ if(!attached){
+
+  ball.x+=ball.vx*dt*60;
+
+  ball.y+=ball.vy*dt*60;
+
+  collide();
+
+ }
+
+ draw();
+
+ if(playing)raf=requestAnimationFrame(frame);
+
+}
+
+function loop(){
+
+ cancelAnimationFrame(raf);last=0;
+
+ if(playing)raf=requestAnimationFrame(frame);
+
+}
+
+// Tastatur
+
+function key(e,on){
+
+ if(["ArrowLeft","ArrowRight"," "].includes(e.key))
+
+  e.preventDefault();
+
+ if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=on;
+
+ if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=on;
+
+ if(on&&e.code==="Space"){
+
+  if(playing){
+
+   playing=false;paused=true;
+
+   cancelAnimationFrame(raf);message("Pause");
+
+  }else start();
+
+ }
+
+}
+
+window.addEventListener("keydown",e=>key(e,true));
+
+window.addEventListener("keyup",e=>key(e,false));
+
+window.addEventListener("blur",()=>{
+
+ keys.left=false;keys.right=false;
+
+});
+
+// Touch- und Bildschirmtasten
+
+function hold(id,k){
+
+ let el=$(id);
+
+ el.addEventListener("pointerdown",e=>{
+
+  e.preventDefault();keys[k]=true;
+
+  el.setPointerCapture(e.pointerId);
+
+ });
+
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
+
+  el.addEventListener(ev,()=>keys[k]=false));
+
+}
+
+hold("left","left");
+
+hold("right","right");
+
+canvas.addEventListener("pointermove",e=>{
+
+ if(e.pointerType==="touch"&&e.buttons){
+
+  let r=canvas.getBoundingClientRect();
+
+  pad.x=Math.max(9,Math.min(W-pad.w-9,
+
+   (e.clientX-r.left)/r.width*W-pad.w/2));
+
+  if(attached)ball.x=pad.x+pad.w/2;
+
+  draw();
+
+ }
+
+});
+
+canvas.addEventListener("pointerdown",e=>{
+
+ if(e.pointerType==="touch"){
+
+  let r=canvas.getBoundingClientRect();
+
+  pad.x=Math.max(9,Math.min(W-pad.w-9,
+
+   (e.clientX-r.left)/r.width*W-pad.w/2));
+
+  if(attached)ball.x=pad.x+pad.w/2;
+
+  draw();
+
+ }
+
+});
+
+$("start").onclick=start;
+
+$("pause").onclick=()=>{
+
+ if(playing){
+
+  playing=false;paused=true;
+
+  cancelAnimationFrame(raf);message("Pause");
+
+ }else if(paused)start();
+
+};
+
+$("reset").onclick=reset;
+
+createLevel();hud();draw();
+
+</script>
+
+</body>
+
+</html>
