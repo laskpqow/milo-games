@@ -1,0 +1,709 @@
+
+
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tic Tac Toe</title>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background: linear-gradient(135deg, #101b35, #263d65);
+
+    font-family: Arial, sans-serif;
+
+    color: white;
+
+    padding: 20px 0;
+
+}
+
+.game {
+
+    width: 90%;
+
+    max-width: 380px;
+
+    text-align: center;
+
+}
+
+h1 {
+
+    font-size: 36px;
+
+    margin-bottom: 25px;
+
+}
+
+h2 {
+
+    font-size: 19px;
+
+    margin-bottom: 12px;
+
+}
+
+.setup {
+
+    background: #1c3152;
+
+    padding: 20px;
+
+    border-radius: 16px;
+
+}
+
+.options {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 22px;
+
+}
+
+.option {
+
+    flex: 1;
+
+    padding: 14px 5px;
+
+    border: 2px solid #6681a8;
+
+    border-radius: 10px;
+
+    background: #243a5e;
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+.option.active {
+
+    background: #3285f5;
+
+    border-color: #75b1ff;
+
+}
+
+.levels {
+
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    gap: 6px;
+
+    margin-bottom: 20px;
+
+}
+
+.level {
+
+    padding: 12px 0;
+
+    border: 2px solid #6681a8;
+
+    border-radius: 9px;
+
+    background: #243a5e;
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+.level.active {
+
+    background: #3285f5;
+
+    border-color: #75b1ff;
+
+}
+
+#levelName {
+
+    color: #bcd6ff;
+
+    margin-bottom: 20px;
+
+    font-size: 15px;
+
+}
+
+.start, .new-game, .menu-button {
+
+    padding: 14px 25px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: #3285f5;
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+.board {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 10px;
+
+    width: 100%;
+
+}
+
+.cell {
+
+    width: 100%;
+
+    aspect-ratio: 1 / 1;
+
+    background: #e8edf5;
+
+    border: none;
+
+    border-radius: 12px;
+
+    font-size: clamp(45px, 13vw, 75px);
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 0;
+
+    line-height: 1;
+
+}
+
+.cell.x { color: #ed3030; }
+
+.cell.o { color: #1678ee; }
+
+#status {
+
+    font-size: 19px;
+
+    min-height: 28px;
+
+    margin-bottom: 15px;
+
+}
+
+#difficultyDisplay {
+
+    color: #bcd6ff;
+
+    margin-bottom: 15px;
+
+}
+
+.playing {
+
+    display: none;
+
+}
+
+.buttons {
+
+    display: flex;
+
+    gap: 10px;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    margin-top: 20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>TIC TAC TOE</h1>
+
+    <!-- STARTMENÜ -->
+
+    <div class="setup" id="setup">
+
+        <h2>Spielmodus auswählen</h2>
+
+        <div class="options">
+
+            <button class="option active" id="friendOption"
+
+                onclick="chooseMode('friend')">
+
+                👥 Freund
+
+            </button>
+
+            <button class="option" id="robotOption"
+
+                onclick="chooseMode('robot')">
+
+                🤖 Roboter
+
+            </button>
+
+        </div>
+
+        <div id="levelSettings">
+
+            <h2>Schwierigkeit auswählen</h2>
+
+            <div class="levels">
+
+                <button class="level" onclick="chooseLevel(0)">1</button>
+
+                <button class="level" onclick="chooseLevel(1)">2</button>
+
+                <button class="level active" onclick="chooseLevel(2)">3</button>
+
+                <button class="level" onclick="chooseLevel(3)">4</button>
+
+                <button class="level" onclick="chooseLevel(4)">5</button>
+
+            </div>
+
+            <div id="levelName">Mittel</div>
+
+        </div>
+
+        <button class="start" onclick="startGame()">
+
+            Spiel starten 🚀
+
+        </button>
+
+    </div>
+
+    <!-- SPIEL -->
+
+    <div class="playing" id="playing">
+
+        <div id="difficultyDisplay"></div>
+
+        <div id="status">Spieler X ist dran</div>
+
+        <div class="board">
+
+            <button class="cell" onclick="play(0)"></button>
+
+            <button class="cell" onclick="play(1)"></button>
+
+            <button class="cell" onclick="play(2)"></button>
+
+            <button class="cell" onclick="play(3)"></button>
+
+            <button class="cell" onclick="play(4)"></button>
+
+            <button class="cell" onclick="play(5)"></button>
+
+            <button class="cell" onclick="play(6)"></button>
+
+            <button class="cell" onclick="play(7)"></button>
+
+            <button class="cell" onclick="play(8)"></button>
+
+        </div>
+
+        <div class="buttons">
+
+            <button class="new-game" onclick="resetGame()">
+
+                Neues Spiel
+
+            </button>
+
+            <button class="menu-button" onclick="backToMenu()">
+
+                Einstellungen
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const cells = document.querySelectorAll(".cell");
+
+const statusText = document.getElementById("status");
+
+let mode = "friend";
+
+let difficulty = 2;
+
+let current = "X";
+
+let gameOver = false;
+
+let robotThinking = false;
+
+const levels = [
+
+    "Sehr leicht",
+
+    "Leicht",
+
+    "Mittel",
+
+    "Schwer",
+
+    "Experte"
+
+];
+
+const wins = [
+
+    [0,1,2], [3,4,5], [6,7,8],
+
+    [0,3,6], [1,4,7], [2,5,8],
+
+    [0,4,8], [2,4,6]
+
+];
+
+function chooseMode(value) {
+
+    mode = value;
+
+    document.getElementById("friendOption")
+
+        .classList.toggle("active", mode === "friend");
+
+    document.getElementById("robotOption")
+
+        .classList.toggle("active", mode === "robot");
+
+    document.getElementById("levelSettings").style.display =
+
+        mode === "robot" ? "block" : "none";
+
+}
+
+function chooseLevel(value) {
+
+    difficulty = value;
+
+    document.querySelectorAll(".level").forEach((button, index) => {
+
+        button.classList.toggle("active", index === value);
+
+    });
+
+    document.getElementById("levelName").textContent =
+
+        levels[value];
+
+}
+
+function startGame() {
+
+    document.getElementById("setup").style.display = "none";
+
+    document.getElementById("playing").style.display = "block";
+
+    resetGame();
+
+}
+
+function backToMenu() {
+
+    document.getElementById("playing").style.display = "none";
+
+    document.getElementById("setup").style.display = "block";
+
+}
+
+function updateDifficulty() {
+
+    document.getElementById("difficultyDisplay").textContent =
+
+        mode === "robot"
+
+        ? "🤖 Schwierigkeit: " + levels[difficulty]
+
+        : "👥 Du spielst gegen einen Freund";
+
+}
+
+function placeMark(i, mark) {
+
+    cells[i].textContent = mark;
+
+    cells[i].classList.add(mark.toLowerCase());
+
+}
+
+function play(i) {
+
+    if (gameOver || robotThinking ||
+
+        cells[i].textContent !== "") return;
+
+    placeMark(i, current);
+
+    if (checkGame()) return;
+
+    if (mode === "robot") {
+
+        current = "O";
+
+        robotThinking = true;
+
+        statusText.textContent = "Der Roboter überlegt... 🤖";
+
+        setTimeout(() => {
+
+            robotMove();
+
+            robotThinking = false;
+
+            if (!gameOver) {
+
+                current = "X";
+
+                statusText.textContent = "Du bist dran (X)";
+
+            }
+
+        }, 500);
+
+    } else {
+
+        current = current === "X" ? "O" : "X";
+
+        statusText.textContent = "Spieler " + current + " ist dran";
+
+    }
+
+}
+
+function checkGame() {
+
+    const winner = wins.find(combo =>
+
+        combo.every(i => cells[i].textContent === current)
+
+    );
+
+    if (winner) {
+
+        gameOver = true;
+
+        if (mode === "robot") {
+
+            if (current === "X") {
+
+                statusText.textContent = "Du hast gewonnen! 🎉";
+
+                difficulty = Math.min(4, difficulty + 1);
+
+            } else {
+
+                statusText.textContent = "Der Roboter hat gewonnen! 🤖";
+
+                difficulty = Math.max(0, difficulty - 1);
+
+            }
+
+            updateDifficulty();
+
+        } else {
+
+            statusText.textContent =
+
+                "Spieler " + current + " hat gewonnen! 🎉";
+
+        }
+
+        return true;
+
+    }
+
+    if ([...cells].every(cell => cell.textContent !== "")) {
+
+        statusText.textContent = "Unentschieden! 🤝";
+
+        gameOver = true;
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+function findWinningMove(mark) {
+
+    for (const combo of wins) {
+
+        const marks = combo.map(i => cells[i].textContent);
+
+        const count = marks.filter(m => m === mark).length;
+
+        const empty = combo.filter(i => cells[i].textContent === "");
+
+        if (count === 2 && empty.length === 1) {
+
+            return empty[0];
+
+        }
+
+    }
+
+    return -1;
+
+}
+
+function robotMove() {
+
+    const empty = [...cells]
+
+        .map((cell, index) =>
+
+            cell.textContent === "" ? index : -1
+
+        )
+
+        .filter(index => index !== -1);
+
+    if (empty.length === 0 || gameOver) return;
+
+    let move = -1;
+
+    const smartChance = [0.15, 0.4, 0.7, 0.9, 1][difficulty];
+
+    if (Math.random() < smartChance) {
+
+        move = findWinningMove("O");
+
+        if (move === -1) {
+
+            move = findWinningMove("X");
+
+        }
+
+    }
+
+    if (move === -1 && difficulty >= 2 &&
+
+        cells[4].textContent === "") {
+
+        move = 4;
+
+    }
+
+    if (move === -1) {
+
+        move = empty[Math.floor(Math.random() * empty.length)];
+
+    }
+
+    placeMark(move, "O");
+
+    current = "O";
+
+    checkGame();
+
+}
+
+function resetGame() {
+
+    cells.forEach(cell => {
+
+        cell.textContent = "";
+
+        cell.classList.remove("x", "o");
+
+    });
+
+    current = "X";
+
+    gameOver = false;
+
+    robotThinking = false;
+
+    statusText.textContent =
+
+        mode === "robot" ? "Du bist dran (X)" : "Spieler X ist dran";
+
+    updateDifficulty();
+
+}
+
+chooseLevel(2);
+
+chooseMode("friend");
+
+</script>
+
+</body>
+
+</html>

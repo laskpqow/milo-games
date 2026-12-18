@@ -133,7 +133,7 @@
 
     .games {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -214,6 +214,32 @@
     .police-art::after {
       right: 18%;
       transform: skew(8deg);
+    }
+
+    .tic-art {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 120px;
+      height: 120px;
+      transform: translateX(-50%);
+      border: 4px solid #ffdc27;
+      background: #211512;
+      color: #ffdc27;
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .tic-art span {
+      display: grid;
+      min-width: 0;
+      min-height: 36px;
+      place-items: center;
+      border: 2px solid #ed2634;
     }
 
     .game-card:hover {
@@ -391,7 +417,7 @@
       <section aria-labelledby="games-heading">
         <div class="section-heading">
           <h2 id="games-heading">Alle Spiele</h2>
-          <span class="game-count">4 Spiele</span>
+          <span class="game-count">5 Spiele</span>
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
@@ -441,6 +467,18 @@
             <div class="card-copy">
               <h3>Police Drift</h3>
               <p>Rase über die Highway und bleib heil.</p>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <a class="game-card game-card--tic-tac-toe" href="./games/tic-tac-toe.html">
+            <span class="tic-art" aria-hidden="true"><span>×</span><span>○</span><span></span><span></span><span>×</span><span></span><span>○</span><span></span><span>×</span></span>
+            <div class="card-top">
+              <span class="game-icon" aria-hidden="true">×○</span>
+              <span class="game-tag">Denkspiel</span>
+            </div>
+            <div class="card-copy">
+              <h3>Tic-Tac-Toe</h3>
+              <p>Setze deine Zeichen und verbinde drei in einer Reihe.</p>
               <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
