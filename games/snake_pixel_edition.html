@@ -191,11 +191,12 @@ button:hover{filter:brightness(1.2)}
     if(d){e.preventDefault();changeDirection(d)}
     if(k===' '){e.preventDefault();if(!playing)start();else{paused=!paused;message.textContent=paused?'Pausiert':'Weiter geht’s!'}}
   });
+  window.MiloSnakeStart=start;
   window.MiloSnakeRestart=()=>{reset();start()};
   reset();raf=requestAnimationFrame(loop);
 })();
 </script>
 <script src="../leaderboard.js"></script>
-<script>MiloLeaderboard.init({game:"snake",title:"Snake – Bestenliste",restart:window.MiloSnakeRestart});</script>
+<script>MiloLeaderboard.init({game:"snake",title:"Snake – Bestenliste",start:window.MiloSnakeStart,restart:window.MiloSnakeRestart});</script>
 </body>
 </html>

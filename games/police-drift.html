@@ -782,11 +782,13 @@ hold('brake','brake');
 
 draw();
 
+window.MiloPoliceStart=startGame;
+
 })();
 
 </script>
 <script src="../leaderboard.js"></script>
-<script>MiloLeaderboard.init({game:"police-drift",title:"Police Drift – Bestenliste",restart:startGame});</script>
+<script>MiloLeaderboard.init({game:"police-drift",title:"Police Drift – Bestenliste",start:window.MiloPoliceStart,restart:window.MiloPoliceStart});</script>
 
 </body>
 

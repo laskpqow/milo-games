@@ -66,6 +66,90 @@
       font-size: 0.88rem;
     }
 
+    .player-name-button {
+      padding: 8px 11px;
+      border: 2px solid #211512;
+      border-radius: 4px;
+      background: #ffdc27;
+      color: #211512;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .player-gate {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgb(33 21 18 / 78%);
+    }
+
+    .player-gate.is-open {
+      display: grid;
+    }
+
+    .player-gate-card {
+      width: min(440px, 100%);
+      padding: 28px;
+      border: 3px solid #211512;
+      border-radius: 5px;
+      background: #ffdc27;
+      box-shadow: 7px 7px 0 #211512;
+    }
+
+    .player-gate-card h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.04em;
+    }
+
+    .player-gate-card p {
+      color: #4a2b1d;
+      line-height: 1.55;
+    }
+
+    .player-gate-card label {
+      display: block;
+      margin: 18px 0 7px;
+      font-weight: 750;
+    }
+
+    .player-gate-card input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #fff8d5;
+      color: #211512;
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    .player-gate-card button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: 2px solid #211512;
+      border-radius: 3px;
+      background: #ed2634;
+      color: #fff0a1;
+      box-shadow: 3px 3px 0 #211512;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .player-gate-error {
+      min-height: 1.3em;
+      margin: 8px 0 0;
+      color: #a41221;
+      font-size: 0.9rem;
+    }
+
     main {
       padding: clamp(56px, 10vw, 112px) 0 88px;
     }
@@ -473,7 +557,7 @@
         <span class="brand-mark" aria-hidden="true">M</span>
         <span>Milo Games</span>
       </a>
-      <span class="top-note">Deine kleine Spielpause</span>
+      <button class="player-name-button" id="playerNameButton" type="button">Deine kleine Spielpause</button>
     </header>
 
     <main>
@@ -579,5 +663,62 @@
 
     <footer>Mit Liebe gebaut für die nächste Spielpause.</footer>
   </div>
+  <div class="player-gate" id="playerGate" role="dialog" aria-modal="true" aria-labelledby="playerGateTitle">
+    <form class="player-gate-card" id="playerGateForm">
+      <h2 id="playerGateTitle">Willkommen bei Milo Games!</h2>
+      <p>Wie sollen wir dich in den Bestenlisten nennen? Dein Name wird auf diesem Gerät gespeichert.</p>
+      <label for="playerNameInput">Dein Vorname</label>
+      <input id="playerNameInput" type="text" maxlength="24" autocomplete="given-name" placeholder="Zum Beispiel Alex" required>
+      <p class="player-gate-error" id="playerGateError" aria-live="polite"></p>
+      <button type="submit">Los geht's</button>
+    </form>
+  </div>
+  <script>
+    (() => {
+      const storageKey = "milo-player-name";
+      const gate = document.getElementById("playerGate");
+      const form = document.getElementById("playerGateForm");
+      const input = document.getElementById("playerNameInput");
+      const error = document.getElementById("playerGateError");
+      const nameButton = document.getElementById("playerNameButton");
+
+      function cleanName(value) {
+        return String(value || "")
+          .replace(/[^\p{L}\p{N} ._-]/gu, "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .slice(0, 24);
+      }
+
+      function updateNameButton(name) {
+        nameButton.textContent = name ? `Spieler: ${name} · Name ändern` : "Deine kleine Spielpause";
+      }
+
+      function openGate() {
+        input.value = localStorage.getItem(storageKey) || "";
+        error.textContent = "";
+        gate.classList.add("is-open");
+        input.focus();
+      }
+
+      const savedName = cleanName(localStorage.getItem(storageKey));
+      updateNameButton(savedName);
+      if (!savedName) openGate();
+
+      nameButton.addEventListener("click", openGate);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = cleanName(input.value);
+        if (!name) {
+          error.textContent = "Bitte gib einen Vornamen ein.";
+          input.focus();
+          return;
+        }
+        localStorage.setItem(storageKey, name);
+        updateNameButton(name);
+        gate.classList.remove("is-open");
+      });
+    })();
+  </script>
 </body>
 </html>

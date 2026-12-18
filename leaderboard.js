@@ -31,17 +31,8 @@
     }
     .milo-leaderboard-card h2 { margin: 0 0 6px; color: #79d6b1; }
     .milo-leaderboard-card p { margin: 8px 0 14px; color: #b9c5d4; }
-    .milo-name-row { display: flex; gap: 8px; margin: 16px 0; }
-    .milo-name-row label {
-      flex: 1 1 auto; min-width: 0; text-align: left;
-      color: #b9c5d4; font-size: 13px;
-    }
-    .milo-name-row input {
-      width: 100%; margin-top: 6px; box-sizing: border-box;
-      border: 2px solid #35475d; border-radius: 9px;
-      background: #101d2c; color: white;
-      padding: 12px 13px; font-size: 16px;
-    }
+    .milo-name-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0; color: #b9c5d4; }
+    .milo-name-row strong { color: #fff; }
     .milo-action {
       border: 0; border-radius: 9px; background: #79d6b1;
       color: #10251f; padding: 12px 16px; font-size: 16px;
@@ -77,11 +68,9 @@
   overlay.innerHTML = `
     <div class="milo-leaderboard-card">
       <h2 id="miloLeaderboardTitle"></h2>
-      <p id="miloLeaderboardIntro">Gib deinen Namen ein, damit du in der Bestenliste erscheinen kannst.</p>
+      <p id="miloLeaderboardIntro">Die zehn besten Spieler</p>
       <div class="milo-name-row" id="miloNameRow">
-        <label>Vorname
-          <input id="miloPlayerName" type="text" maxlength="24" autocomplete="given-name" placeholder="Zum Beispiel Alex">
-        </label>
+        <span>Du spielst als <strong id="miloPlayerName"></strong></span>
         <button class="milo-action" id="miloStartButton" type="button">Spielen</button>
       </div>
       <div class="milo-result-score" id="miloResultScore" hidden></div>
@@ -96,7 +85,7 @@
   const title = overlay.querySelector("#miloLeaderboardTitle");
   const intro = overlay.querySelector("#miloLeaderboardIntro");
   const nameRow = overlay.querySelector("#miloNameRow");
-  const nameInput = overlay.querySelector("#miloPlayerName");
+  const playerNameLabel = overlay.querySelector("#miloPlayerName");
   const board = overlay.querySelector("#miloBoard");
   const resultScore = overlay.querySelector("#miloResultScore");
   const endActions = overlay.querySelector("#miloEndActions");
@@ -110,7 +99,7 @@
   }
 
   function getName() {
-    return cleanName(nameInput.value || localStorage.getItem("milo-player-name"));
+    return cleanName(localStorage.getItem("milo-player-name"));
   }
 
   function renderRows(rows) {
@@ -189,14 +178,16 @@
       const restart = typeof config.restart === "function" ? config.restart : null;
       let roundSubmitted = false;
       title.textContent = config.title || "Bestenliste";
-      nameInput.value = cleanName(localStorage.getItem("milo-player-name"));
+      playerNameLabel.textContent = getName() || "Kein Name";
 
       function showStartScreen() {
         title.textContent = config.title || "Bestenliste";
-        intro.textContent = "Gib deinen Namen ein, damit du in der Bestenliste erscheinen kannst.";
+        intro.textContent = "Die zehn besten Spieler";
         nameRow.hidden = false;
         resultScore.hidden = true;
         endActions.hidden = true;
+        playerNameLabel.textContent = getName() || "Kein Name";
+        overlay.querySelector("#miloStartButton").textContent = getName() ? "Spielen" : "Namen eingeben";
         fetchLeaderboard(game);
         overlay.classList.add("is-open");
       }
@@ -207,9 +198,6 @@
       });
 
       overlay.querySelector("#miloStartButton").addEventListener("click", start);
-      nameInput.addEventListener("keydown", event => {
-        if (event.key === "Enter") start();
-      });
       overlay.querySelector("#miloAgainButton").addEventListener("click", () => {
         overlay.classList.remove("is-open");
         roundSubmitted = false;
@@ -220,17 +208,12 @@
       });
 
       async function start() {
-        const playerName = cleanName(nameInput.value);
+        const playerName = getName();
         if (!playerName) {
-          nameInput.focus();
-          nameInput.setAttribute("aria-invalid", "true");
-          intro.textContent = "Bitte gib deinen Vornamen ein.";
+          window.location.href = "../index.html";
           return;
         }
-        nameInput.removeAttribute("aria-invalid");
-        localStorage.setItem("milo-player-name", playerName);
         overlay.classList.remove("is-open");
-        intro.textContent = "Gib deinen Namen ein, damit du in der Bestenliste erscheinen kannst.";
         if (typeof config.start === "function") config.start();
       }
 
@@ -251,6 +234,9 @@
 
       window.MiloLeaderboard.finish = finish;
       window.MiloLeaderboard.resetRound = () => { roundSubmitted = false; };
+      intro.textContent = getName()
+        ? `Die zehn besten Spieler · Du spielst als ${getName()}`
+        : "Bitte zuerst auf der Startseite deinen Namen eingeben.";
       fetchLeaderboard(game).then(() => overlay.classList.add("is-open"));
     }
   };

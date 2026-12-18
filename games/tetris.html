@@ -526,7 +526,7 @@ requestAnimationFrame(loop);
 
 </script>
 <script src="../leaderboard.js"></script>
-<script>MiloLeaderboard.init({game:"tetris",title:"Tetris – Bestenliste",restart});</script>
+<script>running=false;MiloLeaderboard.init({game:"tetris",title:"Tetris – Bestenliste",start:()=>{running=true},restart});</script>
 
 </body>
 
