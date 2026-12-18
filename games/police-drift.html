@@ -410,6 +410,8 @@ message.innerHTML=`
 
 document.getElementById('restart').onclick=startGame;
 
+if(window.MiloLeaderboard)window.MiloLeaderboard.finish(Math.floor(score));
+
 }
 
 function draw(){
@@ -783,6 +785,8 @@ draw();
 })();
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"police-drift",title:"Police Drift – Bestenliste",restart:startGame});</script>
 
 </body>
 

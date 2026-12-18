@@ -110,6 +110,7 @@ button:hover{filter:brightness(1.2)}
     document.getElementById('continue').addEventListener('click',()=>{reset();start()});
     document.getElementById('again').addEventListener('click',()=>{reset();start()});
     message.textContent='Game Over!';
+    if(window.MiloLeaderboard)window.MiloLeaderboard.finish(score);
   }
   function draw(){
     ctx.fillStyle='#101827';ctx.fillRect(0,0,480,480);
@@ -190,8 +191,11 @@ button:hover{filter:brightness(1.2)}
     if(d){e.preventDefault();changeDirection(d)}
     if(k===' '){e.preventDefault();if(!playing)start();else{paused=!paused;message.textContent=paused?'Pausiert':'Weiter geht’s!'}}
   });
+  window.MiloSnakeRestart=()=>{reset();start()};
   reset();raf=requestAnimationFrame(loop);
 })();
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"snake",title:"Snake – Bestenliste",restart:window.MiloSnakeRestart});</script>
 </body>
 </html>

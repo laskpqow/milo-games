@@ -502,6 +502,8 @@ function showResult(){
 
  ).join("");
 
+ if(window.MiloLeaderboard)window.MiloLeaderboard.finish(total);
+
 }
 
 function restart(){
@@ -531,6 +533,8 @@ chooseRounds();
 loadRound();
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"size-it-up",title:"Size It Up – Bestenliste",restart});</script>
 
 </body>
 

@@ -408,6 +408,8 @@ function collide(){
 
    message("GAME OVER – Punkte: "+score);
 
+   if(window.MiloLeaderboard)window.MiloLeaderboard.finish(score);
+
    return;
 
   }
@@ -585,6 +587,8 @@ $("reset").onclick=reset;
 createLevel();hud();draw();
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"block-breaker",title:"Block Breaker – Bestenliste",restart:reset});</script>
 
 </body>
 

@@ -768,6 +768,8 @@ function endGame(message) {
 
   cancelAnimationFrame(animationId);
 
+  if (window.MiloLeaderboard) window.MiloLeaderboard.finish(score);
+
 }
 
 function startGame() {
@@ -893,6 +895,8 @@ ghosts = newGhosts();
 draw();
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"pac-man",title:"Pac-Man – Bestenliste",restart:startGame});</script>
 
 </body>
 

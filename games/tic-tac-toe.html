@@ -582,6 +582,10 @@ function checkGame() {
 
         }
 
+        if (window.MiloLeaderboard) {
+            window.MiloLeaderboard.finish(mode === "robot" && current === "O" ? 0 : 100);
+        }
+
         return true;
 
     }
@@ -591,6 +595,8 @@ function checkGame() {
         statusText.textContent = "Unentschieden! 🤝";
 
         gameOver = true;
+
+        if (window.MiloLeaderboard) window.MiloLeaderboard.finish(50);
 
         return true;
 
@@ -703,6 +709,8 @@ chooseLevel(2);
 chooseMode("friend");
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"tic-tac-toe",title:"Tic-Tac-Toe – Bestenliste",restart:resetGame});</script>
 
 </body>
 

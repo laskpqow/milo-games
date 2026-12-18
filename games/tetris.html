@@ -436,6 +436,8 @@ function gameOver(){
 
  document.getElementById("finalScore").textContent="Punkte: "+score;
 
+ if(window.MiloLeaderboard)window.MiloLeaderboard.finish(score);
+
 }
 
 function restart(){
@@ -523,6 +525,8 @@ restart();
 requestAnimationFrame(loop);
 
 </script>
+<script src="../leaderboard.js"></script>
+<script>MiloLeaderboard.init({game:"tetris",title:"Tetris – Bestenliste",restart});</script>
 
 </body>
 
