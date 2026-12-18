@@ -133,7 +133,7 @@
 
     .games {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -185,6 +185,35 @@
 
     .game-art--pacman img {
       object-position: center;
+    }
+
+    .police-art {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #101722;
+      color: #fff;
+      font-size: 5.2rem;
+    }
+
+    .police-art::before,
+    .police-art::after {
+      position: absolute;
+      width: 8px;
+      height: 140px;
+      background: #ffdc27;
+      content: "";
+    }
+
+    .police-art::before {
+      left: 18%;
+      transform: skew(-8deg);
+    }
+
+    .police-art::after {
+      right: 18%;
+      transform: skew(8deg);
     }
 
     .game-card:hover {
@@ -362,7 +391,7 @@
       <section aria-labelledby="games-heading">
         <div class="section-heading">
           <h2 id="games-heading">Alle Spiele</h2>
-          <span class="game-count">3 Spiele</span>
+          <span class="game-count">4 Spiele</span>
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
@@ -400,6 +429,18 @@
             <div class="card-copy">
               <h3>Pac-Man</h3>
               <p>Friss alle Punkte und weich den Geistern aus.</p>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <a class="game-card game-card--police" href="./games/police-drift.html">
+            <span class="police-art" aria-hidden="true">🚓</span>
+            <div class="card-top">
+              <span class="game-icon" aria-hidden="true">🚓</span>
+              <span class="game-tag">Rennen</span>
+            </div>
+            <div class="card-copy">
+              <h3>Police Drift</h3>
+              <p>Rase über die Highway und bleib heil.</p>
               <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>

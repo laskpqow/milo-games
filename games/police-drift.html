@@ -1,0 +1,789 @@
+
+
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>POLICE DRIFT</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#101722;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
+
+#game{width:min(100vw,900px);padding:12px}
+
+h1{margin:0 0 8px;text-align:center;letter-spacing:3px;font-size:clamp(22px,4vw,34px);color:#ffd34d}
+
+#hud{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 8px;font-weight:bold;flex-wrap:wrap}
+
+.meter{background:#263344;border-radius:20px;height:13px;width:150px;overflow:hidden;display:inline-block;vertical-align:middle}
+
+#health{height:100%;width:100%;background:#48d17a;transition:width .15s}
+
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#253b36;border:3px solid #536274;border-radius:10px;box-shadow:0 10px 35px #0009}
+
+#overlay{position:relative}
+
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#07101acc;border-radius:10px;padding:20px}
+
+.panel{max-width:430px;background:#1c2938;border:1px solid #52677e;border-radius:16px;padding:22px;box-shadow:0 8px 30px #0009}
+
+.panel h2{color:#ffd34d;margin:0 0 10px;font-size:28px}
+
+.panel p{line-height:1.45;color:#d8e2ed}
+
+button{border:0;border-radius:9px;background:#ffd34d;color:#17202b;font-weight:bold;padding:12px 22px;font-size:16px;cursor:pointer}
+
+#touch{display:none;justify-content:space-between;gap:12px;margin-top:8px}
+
+#touch button{flex:1;touch-action:none}
+
+@media (pointer:coarse){#touch{display:flex}}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+<h1>🚨 POLICE DRIFT</h1>
+
+<div id="hud">
+
+ <div>❤️ Leben: <span class="meter"><span id="health" style="display:block"></span></span></div>
+
+ <div>⭐ Punkte: <span id="score">0</span></div>
+
+ <div>⚡ Tempo: <span id="speed">0</span></div>
+
+</div>
+
+<div id="overlay">
+
+<canvas id="c" width="900" height="562"></canvas>
+
+<div id="message">
+
+<div class="panel">
+
+<h2>HIGHWAY ESCAPE</h2>
+
+<p>Dein Wagen gibt automatisch Vollgas. Die Polizei verfolgt dich aktiv, versucht deine Spur zu schneiden und kann dich rammen. Polizeiautos und Verkehr können auch untereinander zusammenstoßen!</p>
+
+<p><b>← →</b> Lenken &nbsp; <b>↓</b> Bremsen / rückwärts<br><b>↑</b> Extra-Schub</p>
+
+<button id="start">LOSFAHREN</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="help">Tastatur: ← → oder A/D = lenken · ↓ oder S = rückwärts / bremsen · ↑ oder W = Schub · P = Pause</div>
+
+<div id="touch">
+
+<button id="left">◀ LINKS</button>
+
+<button id="brake">BREMSEN</button>
+
+<button id="right">RECHTS ▶</button>
+
+</div>
+
+</div>
+
+<script>
+
+(() => {
+
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+
+const W=canvas.width,H=canvas.height;
+
+const healthEl=document.getElementById('health');
+
+const scoreEl=document.getElementById('score');
+
+const speedEl=document.getElementById('speed');
+
+const message=document.getElementById('message');
+
+let running=false,paused=false;
+
+let score=0,health=100,roadScroll=0;
+
+let spawn=0,trafficSpawn=0,shake=0;
+
+const keys={left:false,right:false,brake:false,boost:false};
+
+const player={
+
+x:W/2,y:H-105,vx:0,angle:0,speed:5.2,damageFlash:0
+
+};
+
+let cops=[],traffic=[],particles=[];
+
+function reset(){
+
+score=0;health=100;roadScroll=0;
+
+spawn=1;trafficSpawn=1;
+
+cops=[];traffic=[];particles=[];
+
+player.x=W/2;player.vx=0;
+
+player.angle=0;player.speed=5.2;
+
+shake=0;updateHud();
+
+}
+
+function updateHud(){
+
+healthEl.style.width=health+'%';
+
+healthEl.style.background=health>55?'#48d17a':health>25?'#ffc247':'#ff5656';
+
+scoreEl.textContent=Math.floor(score);
+
+speedEl.textContent=Math.max(0,Math.round(player.speed*18))+' km/h';
+
+}
+
+function rounded(x,y,w,h,r,color){
+
+ctx.fillStyle=color;
+
+ctx.beginPath();
+
+ctx.roundRect(x,y,w,h,r);
+
+ctx.fill();
+
+}
+
+function drawCar(x,y,w,h,color,police=false,angle=0){
+
+ctx.save();
+
+ctx.translate(x,y);
+
+ctx.rotate(angle);
+
+ctx.fillStyle='#0007';
+
+ctx.beginPath();
+
+ctx.ellipse(3,8,w*.62,h*.53,0,0,Math.PI*2);
+
+ctx.fill();
+
+rounded(-w/2,-h/2,w,h,7,color);
+
+rounded(-w*.36,-h*.27,w*.72,h*.28,4,'#a9d8e8');
+
+rounded(-w*.36,h*.08,w*.72,h*.22,4,'#263746');
+
+ctx.fillStyle='#ffe9a6';
+
+ctx.fillRect(-w*.38,-h*.47,w*.22,4);
+
+ctx.fillRect(w*.16,-h*.47,w*.22,4);
+
+ctx.fillStyle='#ff4949';
+
+ctx.fillRect(-w*.38,h*.42,w*.22,4);
+
+ctx.fillRect(w*.16,h*.42,w*.22,4);
+
+if(police){
+
+ctx.fillStyle='#f5f7ff';
+
+ctx.fillRect(-w*.43,-h*.03,w*.86,h*.12);
+
+ctx.fillStyle='#ed3349';
+
+ctx.fillRect(-w*.28,-h*.38,w*.25,5);
+
+ctx.fillStyle='#43b5ff';
+
+ctx.fillRect(w*.03,-h*.38,w*.25,5);
+
+ctx.fillStyle='#17212b';
+
+ctx.font='bold 8px Arial';
+
+ctx.textAlign='center';
+
+ctx.fillText('POLICE',0,7);
+
+}
+
+ctx.restore();
+
+}
+
+function road(){
+
+ctx.fillStyle='#315347';
+
+ctx.fillRect(0,0,W,H);
+
+for(let y=-60+(roadScroll%120);y<H+60;y+=120){
+
+for(let side of [0,1]){
+
+let x=side?W-58:30;
+
+ctx.fillStyle='#1d342e';
+
+ctx.beginPath();
+
+ctx.arc(x,y,18,0,7);
+
+ctx.fill();
+
+ctx.fillStyle='#537d4e';
+
+ctx.beginPath();
+
+ctx.arc(x-5,y-5,13,0,7);
+
+ctx.fill();
+
+}
+
+}
+
+const left=145,right=755;
+
+ctx.fillStyle='#454b54';
+
+ctx.fillRect(left,0,right-left,H);
+
+ctx.fillStyle='#d5d9d9';
+
+ctx.fillRect(left,0,7,H);
+
+ctx.fillRect(right-7,0,7,H);
+
+ctx.fillStyle='#f4d45c';
+
+for(let y=-70+(roadScroll%100);y<H+80;y+=100){
+
+ctx.fillRect(296,y,7,48);
+
+ctx.fillRect(597,y,7,48);
+
+}
+
+ctx.fillStyle='#777d83';
+
+ctx.fillRect(left+12,0,4,H);
+
+ctx.fillRect(right-16,0,4,H);
+
+const g=ctx.createLinearGradient(0,0,0,H);
+
+g.addColorStop(0,'#ffffff00');
+
+g.addColorStop(1,'#ffffff12');
+
+ctx.fillStyle=g;
+
+ctx.fillRect(left,0,right-left,H);
+
+}
+
+function spawnCop(){
+
+const lane=[235,375,525,665][Math.floor(Math.random()*4)];
+
+cops.push({
+
+x:lane+(Math.random()-.5)*35,
+
+y:-70,
+
+v:2.4+Math.random()*1.1,
+
+vx:0,
+
+stun:0,
+
+hitCooldown:0
+
+});
+
+}
+
+function spawnTraffic(){
+
+const lane=[235,375,525,665][Math.floor(Math.random()*4)];
+
+traffic.push({
+
+x:lane,y:-80,
+
+v:1.5+Math.random()*2,
+
+color:['#e4a33a','#5da9d6','#a18bd2','#e8e8e8'][Math.floor(Math.random()*4)],
+
+vx:0,
+
+stun:0
+
+});
+
+}
+
+function burst(x,y){
+
+for(let i=0;i<12;i++){
+
+particles.push({
+
+x,y,
+
+vx:(Math.random()-.5)*5,
+
+vy:(Math.random()-.5)*5,
+
+life:25
+
+});
+
+}
+
+}
+
+function hit(){
+
+health=Math.max(0,health-17);
+
+player.damageFlash=12;
+
+shake=9;
+
+burst(player.x,player.y);
+
+updateHud();
+
+if(health<=0)endGame();
+
+}
+
+function endGame(){
+
+running=false;
+
+message.style.display='flex';
+
+message.innerHTML=`
+
+<div class="panel">
+
+<h2>FESTGESETZT! 🚨</h2>
+
+<p>Deine Fahrt ist vorbei.</p>
+
+<p><b>Punkte: ${Math.floor(score)}</b></p>
+
+<button id="restart">NOCHMAL FAHREN</button>
+
+</div>`;
+
+document.getElementById('restart').onclick=startGame;
+
+}
+
+function draw(){
+
+ctx.save();
+
+if(shake>0){
+
+ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+
+shake*=.8;
+
+}
+
+road();
+
+traffic.forEach(t=>drawCar(t.x,t.y,40,67,t.color));
+
+cops.forEach(c=>drawCar(c.x,c.y,44,72,'#e7e9ed',true));
+
+drawCar(player.x,player.y,47,78,'#f2a928',false,player.angle);
+
+particles.forEach(p=>{
+
+ctx.globalAlpha=p.life/25;
+
+ctx.fillStyle='#ffd35b';
+
+ctx.fillRect(p.x,p.y,4,4);
+
+ctx.globalAlpha=1;
+
+});
+
+if(player.damageFlash>0){
+
+ctx.fillStyle='#ff252533';
+
+ctx.fillRect(0,0,W,H);
+
+player.damageFlash--;
+
+}
+
+ctx.restore();
+
+}
+
+// Autos stoßen zusammen und werden abgedrängt.
+
+function separatePair(a,b,distX,distY,kind){
+
+const dx=b.x-a.x;
+
+const dy=b.y-a.y;
+
+if(Math.abs(dx)<distX&&Math.abs(dy)<distY){
+
+const dir=dx===0?(Math.random()<.5?-1:1):Math.sign(dx);
+
+a.vx-=dir*1.35;
+
+b.vx+=dir*1.35;
+
+a.x-=dir*5;
+
+b.x+=dir*5;
+
+a.stun=12;
+
+b.stun=12;
+
+if(kind==='copTraffic'){
+
+a.v+=.25;
+
+b.v+=.15;
+
+}
+
+burst((a.x+b.x)/2,(a.y+b.y)/2);
+
+return true;
+
+}
+
+return false;
+
+}
+
+function update(dt){
+
+const f=dt/16.67;
+
+if(keys.brake){
+
+player.speed=Math.max(-2.2,player.speed-.23*f);
+
+}else{
+
+player.speed=Math.min(
+
+keys.boost?9.5:7.1,
+
+player.speed+(keys.boost?.09:.025)*f
+
+);
+
+}
+
+if(!keys.brake&&player.speed<0){
+
+player.speed=Math.min(0,player.speed+.1*f);
+
+}
+
+const steer=(keys.right?1:0)-(keys.left?1:0);
+
+player.vx+=steer*(.52+Math.abs(player.speed)*.035)*f;
+
+player.vx*=Math.pow(.86,f);
+
+player.x+=player.vx*f;
+
+player.x=Math.max(174,Math.min(726,player.x));
+
+player.angle=Math.max(-.38,Math.min(.38,player.vx*.055));
+
+roadScroll+=Math.max(-2,player.speed)*f*3.1;
+
+score+=Math.max(0,player.speed)*f*.16;
+
+spawn-=dt;
+
+trafficSpawn-=dt;
+
+if(spawn<=0){
+
+spawnCop();
+
+spawn=Math.max(1050,2300-score*.8)+Math.random()*650;
+
+}
+
+if(trafficSpawn<=0){
+
+spawnTraffic();
+
+trafficSpawn=1050+Math.random()*1250;
+
+}
+
+// Polizei verfolgt aktiv deine aktuelle Position.
+
+cops.forEach((c,i)=>{
+
+if(c.stun>0)c.stun-=f;
+
+else{
+
+const aim=player.x+(i%2===0?-24:24);
+
+const dx=aim-c.x;
+
+c.vx+=Math.sign(dx)*Math.min(.16,Math.abs(dx)*.00075)*f;
+
+c.vx*=Math.pow(.94,f);
+
+}
+
+c.x+=c.vx*f;
+
+c.x=Math.max(170,Math.min(730,c.x));
+
+const catchUp=player.speed>0?player.speed*.16:0;
+
+c.y+=(c.v+catchUp+(Math.abs(c.x-player.x)<65?.45:0))*f;
+
+if(c.hitCooldown>0)c.hitCooldown-=f;
+
+});
+
+// Normaler Verkehr.
+
+traffic.forEach(t=>{
+
+if(t.stun>0)t.stun-=f;
+
+t.x+=t.vx*f;
+
+t.vx*=Math.pow(.96,f);
+
+t.y+=(t.v+(player.speed>0?player.speed*.1:0))*f;
+
+});
+
+// Polizei rammt dich.
+
+for(let c of cops){
+
+if(Math.abs(c.x-player.x)<41&&
+
+Math.abs(c.y-player.y)<65&&
+
+c.hitCooldown<=0){
+
+hit();
+
+c.hitCooldown=45;
+
+c.vx+=(c.x<player.x?-1:1)*2.8;
+
+c.y-=24;
+
+}
+
+}
+
+// Zusammenstöße mit anderen Autos.
+
+for(let t of traffic){
+
+if(Math.abs(t.x-player.x)<39&&Math.abs(t.y-player.y)<62){
+
+hit();
+
+t.y=-120;
+
+t.x=150+Math.random()*600;
+
+}
+
+}
+
+// Polizei gegen Polizei und Polizei gegen Verkehr.
+
+for(let i=0;i<cops.length;i++){
+
+for(let j=i+1;j<cops.length;j++){
+
+separatePair(cops[i],cops[j],43,66,'copCop');
+
+}
+
+for(let j=0;j<traffic.length;j++){
+
+separatePair(cops[i],traffic[j],41,62,'copTraffic');
+
+}
+
+}
+
+cops=cops.filter(c=>c.y<H+100);
+
+traffic=traffic.filter(t=>t.y<H+100);
+
+particles.forEach(p=>{
+
+p.x+=p.vx*f;
+
+p.y+=p.vy*f;
+
+p.life-=f;
+
+});
+
+particles=particles.filter(p=>p.life>0);
+
+if(shake<.3)shake=0;
+
+updateHud();
+
+}
+
+let last=0;
+
+function loop(ts){
+
+if(!running)return;
+
+let dt=Math.min(35,ts-last||16.67);
+
+last=ts;
+
+if(!paused)update(dt);
+
+draw();
+
+requestAnimationFrame(loop);
+
+}
+
+function startGame(){
+
+reset();
+
+message.style.display='none';
+
+running=true;
+
+paused=false;
+
+last=performance.now();
+
+requestAnimationFrame(loop);
+
+}
+
+document.getElementById('start').onclick=startGame;
+
+function setKey(e,on){
+
+const k=e.key.toLowerCase();
+
+if(['arrowleft','arrowright','arrowdown','arrowup',' '].includes(k)){
+
+e.preventDefault();
+
+}
+
+if(k==='arrowleft'||k==='a')keys.left=on;
+
+if(k==='arrowright'||k==='d')keys.right=on;
+
+if(k==='arrowdown'||k==='s')keys.brake=on;
+
+if(k==='arrowup'||k==='w')keys.boost=on;
+
+if(on&&k==='p'&&running)paused=!paused;
+
+}
+
+window.addEventListener('keydown',e=>setKey(e,true));
+
+window.addEventListener('keyup',e=>setKey(e,false));
+
+window.addEventListener('blur',()=>{
+
+Object.keys(keys).forEach(k=>keys[k]=false);
+
+});
+
+function hold(id,key){
+
+const el=document.getElementById(id);
+
+el.addEventListener('pointerdown',e=>{
+
+e.preventDefault();
+
+keys[key]=true;
+
+});
+
+['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+
+el.addEventListener(ev,()=>keys[key]=false);
+
+});
+
+}
+
+hold('left','left');
+
+hold('right','right');
+
+hold('brake','brake');
+
+draw();
+
+})();
+
+</script>
+
+</body>
+
+</html>
