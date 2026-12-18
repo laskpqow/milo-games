@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Spiele eine Runde Tetris, Snake oder Pac-Man auf Milo Games.">
+  <meta name="description" content="Spiele Tetris, Snake, Pac-Man, Block Breaker und mehr auf Milo Games.">
   <meta name="theme-color" content="#ffdc27">
   <title>Milo Games – Kleine Spiele, große Pausen</title>
   <style>
@@ -185,6 +185,40 @@
 
     .game-art--pacman img {
       object-position: center;
+    }
+
+    .breaker-art {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, #172b50 0, #101725 68%);
+    }
+
+    .breaker-art::before {
+      width: 68%;
+      height: 45%;
+      border: 2px solid #293d68;
+      border-radius: 5px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 46px, #101725 46px 50px),
+        repeating-linear-gradient(0deg, #ff465d 0 17px, #101725 17px 21px, #ffd447 21px 38px, #101725 38px 42px, #36df9b 42px 59px, #101725 59px 63px);
+      box-shadow: 0 0 24px rgb(34 199 255 / 28%);
+      content: "";
+    }
+
+    .breaker-art::after {
+      position: absolute;
+      bottom: 23%;
+      left: 50%;
+      width: 25%;
+      height: 7px;
+      border-radius: 6px;
+      background: #22c7ff;
+      box-shadow: 0 0 16px #22c7ff;
+      content: "";
+      transform: translateX(-50%);
     }
 
     .police-art {
@@ -417,7 +451,7 @@
       <section aria-labelledby="games-heading">
         <div class="section-heading">
           <h2 id="games-heading">Alle Spiele</h2>
-          <span class="game-count">5 Spiele</span>
+          <span class="game-count">6 Spiele</span>
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
@@ -479,6 +513,18 @@
             <div class="card-copy">
               <h3>Tic-Tac-Toe</h3>
               <p>Setze deine Zeichen und verbinde drei in einer Reihe.</p>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <a class="game-card game-card--block-breaker" href="./games/block-breaker.html">
+            <span class="breaker-art" aria-hidden="true"></span>
+            <div class="card-top">
+              <span class="game-icon" aria-hidden="true">⚡</span>
+              <span class="game-tag">Arcade</span>
+            </div>
+            <div class="card-copy">
+              <h3>Block Breaker</h3>
+              <p>Zertrümmere die Blöcke und halte den Ball im Spiel.</p>
               <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
