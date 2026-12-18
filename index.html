@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Spiele Tetris, Snake, Pac-Man, Block Breaker und mehr auf Milo Games.">
+  <meta name="description" content="Spiele Tetris, Snake, Pac-Man, Block Breaker, Size It Up und mehr auf Milo Games.">
   <meta name="theme-color" content="#ffdc27">
   <title>Milo Games – Kleine Spiele, große Pausen</title>
   <style>
@@ -219,6 +219,39 @@
       box-shadow: 0 0 16px #22c7ff;
       content: "";
       transform: translateX(-50%);
+    }
+
+    .size-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, #263c4a 0, #101725 72%);
+    }
+
+    .size-shape {
+      display: block;
+      flex: none;
+      border: 3px solid #79d6b1;
+      border-radius: 50%;
+      background: rgb(121 214 177 / 18%);
+      box-shadow: 0 0 20px rgb(121 214 177 / 35%);
+    }
+
+    .size-shape--small {
+      width: 42px;
+      height: 42px;
+    }
+
+    .size-shape--large {
+      width: 106px;
+      height: 106px;
+      border-color: #ffdc27;
+      background: rgb(255 220 39 / 16%);
+      box-shadow: 0 0 20px rgb(255 220 39 / 28%);
     }
 
     .police-art {
@@ -451,7 +484,7 @@
       <section aria-labelledby="games-heading">
         <div class="section-heading">
           <h2 id="games-heading">Alle Spiele</h2>
-          <span class="game-count">6 Spiele</span>
+          <span class="game-count">7 Spiele</span>
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
@@ -525,6 +558,18 @@
             <div class="card-copy">
               <h3>Block Breaker</h3>
               <p>Zertrümmere die Blöcke und halte den Ball im Spiel.</p>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <a class="game-card game-card--size-it-up" href="./games/size-it-up.html">
+            <span class="size-art" aria-hidden="true"><span class="size-shape size-shape--small"></span><span class="size-shape size-shape--large"></span></span>
+            <div class="card-top">
+              <span class="game-icon" aria-hidden="true">↔</span>
+              <span class="game-tag">Schätzspiel</span>
+            </div>
+            <div class="card-copy">
+              <h3>Size It Up</h3>
+              <p>Schätze die Größe verschiedener Dinge und sammle Punkte.</p>
               <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
