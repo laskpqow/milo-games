@@ -31,6 +31,7 @@
     }
     .milo-leaderboard-card h2 { margin: 0 0 6px; color: #79d6b1; }
     .milo-leaderboard-card p { margin: 8px 0 14px; color: #b9c5d4; }
+    .milo-leaderboard-status { color: #ff9aa5 !important; }
     .milo-name-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0; color: #b9c5d4; }
     .milo-name-row strong { color: #fff; }
     .milo-action {
@@ -69,6 +70,7 @@
     <div class="milo-leaderboard-card">
       <h2 id="miloLeaderboardTitle"></h2>
       <p id="miloLeaderboardIntro">Die zehn besten Spieler</p>
+      <p class="milo-leaderboard-status" id="miloLeaderboardStatus" role="status" hidden></p>
       <div class="milo-name-row" id="miloNameRow">
         <span>Du spielst als <strong id="miloPlayerName"></strong></span>
         <button class="milo-action" id="miloStartButton" type="button">Spielen</button>
@@ -84,6 +86,7 @@
 
   const title = overlay.querySelector("#miloLeaderboardTitle");
   const intro = overlay.querySelector("#miloLeaderboardIntro");
+  const status = overlay.querySelector("#miloLeaderboardStatus");
   const nameRow = overlay.querySelector("#miloNameRow");
   const playerNameLabel = overlay.querySelector("#miloPlayerName");
   const board = overlay.querySelector("#miloBoard");
@@ -100,6 +103,10 @@
 
   function getName() {
     return cleanName(localStorage.getItem("milo-player-name"));
+  }
+
+  function normalizeName(value) {
+    return cleanName(value).toLocaleLowerCase("de");
   }
 
   function renderRows(rows) {
@@ -130,10 +137,10 @@
   async function fetchLeaderboard(game) {
     try {
       const query = new URLSearchParams({
-        select: "player_name,score",
+        select: "player_name,score,created_at",
         game: `eq.${game}`,
         order: "score.desc,created_at.asc",
-        limit: "10"
+        limit: "1000"
       });
       const response = await fetch(`${SUPABASE_URL}/rest/v1/game_scores?${query}`, {
         headers: {
@@ -142,18 +149,55 @@
         }
       });
       if (!response.ok) throw new Error("Leaderboard konnte nicht geladen werden");
-      renderRows(await response.json());
+      const bestByPlayer = new Map();
+      for (const entry of await response.json()) {
+        const key = normalizeName(entry.player_name);
+        const previous = bestByPlayer.get(key);
+        if (!previous || Number(entry.score) > Number(previous.score)) {
+          bestByPlayer.set(key, entry);
+        }
+      }
+      const bestScores = [...bestByPlayer.values()]
+        .sort((a, b) => Number(b.score) - Number(a.score) ||
+          String(a.created_at).localeCompare(String(b.created_at)))
+        .slice(0, 10);
+      renderRows(bestScores);
+      status.hidden = true;
+      return true;
     } catch {
       renderRows([]);
+      status.textContent = "Die Bestenliste ist gerade nicht erreichbar.";
+      status.hidden = false;
+      return false;
     }
   }
 
   async function submitScore(game, score) {
     const playerName = getName();
-    if (!playerName) return;
+    if (!playerName) return false;
     const numericScore = Math.max(0, Math.floor(Number(score) || 0));
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/game_scores`, {
+      const query = new URLSearchParams({
+        select: "player_name,score",
+        game: `eq.${game}`,
+        player_name: `eq.${playerName}`,
+        order: "score.desc",
+        limit: "1"
+      });
+      const existingResponse = await fetch(`${SUPABASE_URL}/rest/v1/game_scores?${query}`, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!existingResponse.ok) throw new Error("Persönlicher Rekord konnte nicht geprüft werden");
+      const existingScores = await existingResponse.json();
+      const personalBest = existingScores.length
+        ? Number(existingScores[0].score) || 0
+        : -1;
+      if (numericScore <= personalBest) return true;
+
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/game_scores`, {
         method: "POST",
         headers: {
           apikey: SUPABASE_KEY,
@@ -167,8 +211,10 @@
           score: numericScore
         })
       });
+      if (!response.ok) throw new Error("Punktzahl konnte nicht gespeichert werden");
+      return true;
     } catch {
-      // Die Spielseite bleibt auch dann nutzbar, wenn die Verbindung kurz ausfällt.
+      return false;
     }
   }
 
@@ -227,8 +273,12 @@
         resultScore.hidden = false;
         resultScore.textContent = `${formatScore(numericScore)} Punkte`;
         endActions.hidden = false;
-        await submitScore(game, numericScore);
+        const scoreSaved = await submitScore(game, numericScore);
         await fetchLeaderboard(game);
+        if (!scoreSaved) {
+          status.textContent = "Dein Ergebnis konnte nicht gespeichert werden.";
+          status.hidden = false;
+        }
         overlay.classList.add("is-open");
       }
 
