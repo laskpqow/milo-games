@@ -410,6 +410,38 @@
       box-shadow: 0 0 20px rgb(255 220 39 / 28%);
     }
 
+    .pong-art {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #080d17;
+    }
+
+    .pong-art::before {
+      position: absolute;
+      top: 18%;
+      bottom: 18%;
+      left: 50%;
+      width: 3px;
+      background: repeating-linear-gradient(to bottom, #34485c 0 12px, transparent 12px 24px);
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .pong-art::after {
+      position: absolute;
+      top: 28%;
+      left: 12%;
+      width: calc(76% - 26px);
+      height: 44%;
+      border-left: 13px solid #00eaff;
+      border-right: 13px solid #ff3d8b;
+      background:
+        radial-gradient(circle at 50% 50%, #fff 0 6px, transparent 7px);
+      box-shadow: 0 0 24px rgb(0 217 255 / 25%);
+      content: "";
+    }
+
     .police-art {
       position: absolute;
       inset: 0;
@@ -640,7 +672,7 @@
       <section aria-labelledby="games-heading">
         <div class="section-heading">
           <h2 id="games-heading">Alle Spiele</h2>
-          <span class="game-count">7 Spiele</span>
+          <span class="game-count">8 Spiele</span>
         </div>
         <div class="games">
           <a class="game-card game-card--tetris" href="./games/tetris.html">
@@ -726,6 +758,18 @@
             <div class="card-copy">
               <h3>Size It Up</h3>
               <p>Schätze die Größe verschiedener Dinge und sammle Punkte.</p>
+              <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+          <a class="game-card game-card--pong" href="./games/ping-pong.html">
+            <span class="pong-art" aria-hidden="true"></span>
+            <div class="card-top">
+              <span class="game-icon" aria-hidden="true">🏓</span>
+              <span class="game-tag">Arcade</span>
+            </div>
+            <div class="card-copy">
+              <h3>Pong</h3>
+              <p>Halte den Ball im Spiel und bezwinge den Computer.</p>
               <span class="play-link">Jetzt spielen <span class="arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
