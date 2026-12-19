@@ -1,0 +1,417 @@
+
+
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PONG Arcade</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#080b12;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:15px}
+
+.game{width:min(850px,100%);text-align:center}
+
+h1{font-size:42px;letter-spacing:12px;text-shadow:0 0 18px #00eaff;margin:5px}
+
+.sub{color:#8193a9;margin:8px 0 20px}
+
+.score{display:flex;justify-content:center;gap:90px;font-size:48px;font-weight:bold;margin:12px}
+
+.score small{display:block;font-size:12px;color:#8da0b8;letter-spacing:3px}
+
+canvas{width:100%;height:auto;display:block;background:#080d17;border:2px solid #263d52;border-radius:12px;box-shadow:0 0 30px #00d9ff22;touch-action:none}
+
+.info{color:#91a4b9;font-size:13px;margin:12px}
+
+button{background:#00d9ff;color:#06111b;border:0;padding:12px 24px;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;margin:5px}
+
+button.secondary{background:#243449;color:white}
+
+.controls{display:flex;justify-content:center;gap:50px;margin-top:12px;align-items:center}
+
+.pad{display:flex;gap:10px}
+
+.pad button{width:65px;height:48px;padding:5px;font-size:22px;touch-action:none}
+
+#message{font-size:19px;color:#00eaff;min-height:28px;margin:10px}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>PONG</h1>
+
+<div class="sub">THE CLASSIC ARCADE GAME</div>
+
+<div class="score">
+
+<div><small>DU</small><span id="s1">0</span></div>
+
+<div><small>COMPUTER</small><span id="s2">0</span></div>
+
+</div>
+
+<canvas id="canvas" width="800" height="460"></canvas>
+
+<div id="message">Drücke START zum Spielen!</div>
+
+<button id="start">START</button>
+
+<button class="secondary" id="reset">NEUSTART</button>
+
+<div class="info">Tastatur: W / S oder ↑ / ↓</div>
+
+<div class="controls">
+
+<div>
+
+<div class="info">SPIELER</div>
+
+<div class="pad">
+
+<button id="up">▲</button>
+
+<button id="down">▼</button>
+
+</div>
+
+</div>
+
+<div><div class="info">ERSTER BIS 7 PUNKTE</div></div>
+
+</div>
+
+</div>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+
+const ctx=canvas.getContext("2d");
+
+const W=800,H=460;
+
+let player={x:25,y:180,w:13,h:100};
+
+let ai={x:762,y:180,w:13,h:100};
+
+let ball={x:400,y:230,r:10,vx:5,vy:2};
+
+let score1=0,score2=0;
+
+let running=false,finished=false;
+
+let keys={};
+
+let last=0;
+
+let touchUp=false,touchDown=false;
+
+// Aufschlag: -1 = Spieler, 1 = Computer
+
+let nextServer=-1;
+
+function updateScore(){
+
+document.getElementById("s1").textContent=score1;
+
+document.getElementById("s2").textContent=score2;
+
+}
+
+function resetBall(direction){
+
+ball.x=400;
+
+ball.y=230;
+
+let angle=(Math.random()*.8-.4);
+
+ball.vx=5*direction;
+
+ball.vy=4*angle+1.5;
+
+}
+
+function reset(){
+
+score1=0;
+
+score2=0;
+
+player.y=180;
+
+ai.y=180;
+
+nextServer=-1;
+
+resetBall(nextServer);
+
+running=false;
+
+finished=false;
+
+updateScore();
+
+document.getElementById("message").textContent="Bereit? Drücke START!";
+
+draw();
+
+}
+
+function start(){
+
+if(finished)reset();
+
+running=true;
+
+document.getElementById("message").textContent="Viel Glück!";
+
+last=performance.now();
+
+requestAnimationFrame(loop);
+
+}
+
+function move(){
+
+if(keys["ArrowUp"]||keys["w"]||keys["W"]||touchUp)player.y-=7;
+
+if(keys["ArrowDown"]||keys["s"]||keys["S"]||touchDown)player.y+=7;
+
+player.y=Math.max(0,Math.min(H-player.h,player.y));
+
+let target=ball.y-ai.h/2;
+
+let diff=target-ai.y;
+
+ai.y+=Math.max(-4.4,Math.min(4.4,diff*.075));
+
+ai.y=Math.max(0,Math.min(H-ai.h,ai.y));
+
+ball.x+=ball.vx;
+
+ball.y+=ball.vy;
+
+if(ball.y-ball.r<0||ball.y+ball.r>H)ball.vy*=-1;
+
+if(ball.vx<0&&ball.x-ball.r<player.x+player.w&&ball.x>player.x&&ball.y>player.y&&ball.y<player.y+player.h){
+
+ball.x=player.x+player.w+ball.r;
+
+ball.vx=Math.min(Math.abs(ball.vx)*1.07,11);
+
+ball.vx=Math.abs(ball.vx);
+
+ball.vy=((ball.y-(player.y+player.h/2))/(player.h/2))*6;
+
+}
+
+if(ball.vx>0&&ball.x+ball.r>ai.x&&ball.x<ai.x+ai.w&&ball.y>ai.y&&ball.y<ai.y+ai.h){
+
+ball.x=ai.x-ball.r;
+
+ball.vx=-Math.min(Math.abs(ball.vx)*1.06,11);
+
+ball.vy=((ball.y-(ai.y+ai.h/2))/(ai.h/2))*6;
+
+}
+
+if(ball.x<0){
+
+score2++;
+
+updateScore();
+
+point();
+
+}
+
+if(ball.x>W){
+
+score1++;
+
+updateScore();
+
+point();
+
+}
+
+}
+
+function point(){
+
+if(score1>=7||score2>=7){
+
+running=false;
+
+finished=true;
+
+document.getElementById("message").textContent=
+
+score1>=7?"🏆 DU HAST GEWONNEN!":"COMPUTER HAT GEWONNEN!";
+
+return;
+
+}
+
+document.getElementById("message").textContent="Punkt!";
+
+// Aufschlag wechselt nach jedem Punkt
+
+resetBall(nextServer);
+
+nextServer*=-1;
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,W,H);
+
+ctx.fillStyle="#080d17";
+
+ctx.fillRect(0,0,W,H);
+
+ctx.strokeStyle="#34485c";
+
+ctx.setLineDash([12,14]);
+
+ctx.lineWidth=3;
+
+ctx.beginPath();
+
+ctx.moveTo(400,0);
+
+ctx.lineTo(400,H);
+
+ctx.stroke();
+
+ctx.setLineDash([]);
+
+ctx.fillStyle="#243a50";
+
+for(let y=15;y<H;y+=30)ctx.fillRect(397,y,6,12);
+
+ctx.shadowBlur=15;
+
+ctx.shadowColor="#00eaff";
+
+ctx.fillStyle="#00eaff";
+
+ctx.fillRect(player.x,player.y,player.w,player.h);
+
+ctx.shadowColor="#ff3d8b";
+
+ctx.fillStyle="#ff3d8b";
+
+ctx.fillRect(ai.x,ai.y,ai.w,ai.h);
+
+ctx.shadowColor="#ffffff";
+
+ctx.shadowBlur=22;
+
+ctx.fillStyle="white";
+
+ctx.beginPath();
+
+ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+
+ctx.fill();
+
+ctx.shadowBlur=0;
+
+ctx.strokeStyle="#263d52";
+
+ctx.lineWidth=2;
+
+ctx.strokeRect(1,1,W-2,H-2);
+
+}
+
+function loop(time){
+
+if(!running)return;
+
+let dt=Math.min((time-last)/16.67,2);
+
+last=time;
+
+for(let i=0;i<Math.ceil(dt);i++){
+
+if(running)move();
+
+}
+
+draw();
+
+if(running)requestAnimationFrame(loop);
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(["ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();
+
+keys[e.key]=true;
+
+if(e.key===" "&&!running)start();
+
+});
+
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function hold(id,which){
+
+const el=document.getElementById(id);
+
+el.addEventListener("pointerdown",e=>{
+
+e.preventDefault();
+
+if(which==="up")touchUp=true;
+
+else touchDown=true;
+
+});
+
+["pointerup","pointerleave","pointercancel"].forEach(ev=>
+
+el.addEventListener(ev,()=>{
+
+if(which==="up")touchUp=false;
+
+else touchDown=false;
+
+}));
+
+}
+
+hold("up","up");
+
+hold("down","down");
+
+document.getElementById("start").onclick=start;
+
+document.getElementById("reset").onclick=reset;
+
+reset();
+
+</script>
+
+</body>
+
+</html>
