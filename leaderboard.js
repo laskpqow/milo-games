@@ -152,6 +152,7 @@
       const bestByPlayer = new Map();
       for (const entry of await response.json()) {
         const key = normalizeName(entry.player_name);
+        if (key === "milo") continue;
         const previous = bestByPlayer.get(key);
         if (!previous || Number(entry.score) > Number(previous.score)) {
           bestByPlayer.set(key, entry);
