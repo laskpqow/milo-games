@@ -75,7 +75,7 @@
       font: inherit;
       font-size: 0.84rem;
       font-weight: 750;
-      cursor: pointer;
+      cursor: default;
     }
 
     .player-gate {
@@ -661,7 +661,7 @@
         <span class="brand-mark" aria-hidden="true">M</span>
         <span>Milo Games</span>
       </a>
-      <button class="player-name-button" id="playerNameButton" type="button">Deine kleine Spielpause</button>
+      <span class="player-name-button" id="playerNameButton">Deine kleine Spielpause</span>
     </header>
 
     <main>
@@ -799,9 +799,9 @@
   <div class="player-gate" id="playerGate" role="dialog" aria-modal="true" aria-labelledby="playerGateTitle">
     <form class="player-gate-card" id="playerGateForm">
       <h2 id="playerGateTitle">Willkommen bei Milo Games!</h2>
-      <p>Wie sollen wir dich in den Bestenlisten nennen? Dein Name wird auf diesem Gerät gespeichert.</p>
-      <label for="playerNameInput">Dein Vorname</label>
-      <input id="playerNameInput" type="text" maxlength="24" autocomplete="given-name" placeholder="Zum Beispiel Alex" required>
+      <p>Wähle deinen Username. Er ist auch dein dauerhafter Name in allen Bestenlisten und kann auf diesem Gerät nicht geändert werden.</p>
+      <label for="playerNameInput">Dein Username</label>
+      <input id="playerNameInput" type="text" maxlength="24" autocomplete="username" placeholder="Zum Beispiel PixelPro" required>
       <p class="player-gate-error" id="playerGateError" aria-live="polite"></p>
       <button type="submit">Los geht's</button>
     </form>
@@ -824,7 +824,7 @@
       }
 
       function updateNameButton(name) {
-        nameButton.textContent = name ? `Spieler: ${name} · Name ändern` : "Deine kleine Spielpause";
+        nameButton.textContent = name ? `Username: ${name}` : "Deine kleine Spielpause";
       }
 
       function openGate() {
@@ -838,13 +838,22 @@
       updateNameButton(savedName);
       if (!savedName) openGate();
 
-      nameButton.addEventListener("click", openGate);
       form.addEventListener("submit", event => {
         event.preventDefault();
         const name = cleanName(input.value);
         if (!name) {
-          error.textContent = "Bitte gib einen Vornamen ein.";
+          error.textContent = "Bitte gib einen Username ein.";
           input.focus();
+          return;
+        }
+        const registeredName = cleanName(localStorage.getItem(storageKey));
+        if (registeredName) {
+          if (registeredName.toLocaleLowerCase("de") !== name.toLocaleLowerCase("de")) {
+            error.textContent = `Auf diesem Gerät ist bereits der Username „${registeredName}“ registriert.`;
+            input.focus();
+            return;
+          }
+          gate.classList.remove("is-open");
           return;
         }
         localStorage.setItem(storageKey, name);
