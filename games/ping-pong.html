@@ -264,6 +264,8 @@ document.getElementById("message").textContent=
 
 score1>=7?"🏆 DU HAST GEWONNEN!":"COMPUTER HAT GEWONNEN!";
 
+if(window.MiloLeaderboard)window.MiloLeaderboard.finish(score1);
+
 return;
 
 }
@@ -411,6 +413,8 @@ document.getElementById("reset").onclick=reset;
 reset();
 
 </script>
+<script src="../leaderboard.js?v=3"></script>
+<script>MiloLeaderboard.init({game:"pong",title:"Pong – Bestenliste",start,restart:()=>{reset();start()}});</script>
 
 </body>
 
