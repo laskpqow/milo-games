@@ -13,3 +13,7 @@ Die Spiele können lokal eingebundene Bilder, Stylesheets oder Skripte verwenden
 ## GitHub Pages
 
 Pages wird aus dem `main`-Branch und dem Repository-Stammverzeichnis (`/`) veröffentlicht. Die Website ist unter [laskpqow.github.io/milo-games](https://laskpqow.github.io/milo-games/) erreichbar, sobald GitHub Pages die erste Veröffentlichung abgeschlossen hat.
+
+## Datenbankmigrationen
+
+SQL-Dateien unter `supabase/migrations/` werden nicht automatisch ausgeführt. Führe sie im Supabase SQL Editor des Projekts aus, bevor die jeweilige Funktion verwendet wird.
