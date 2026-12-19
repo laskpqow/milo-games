@@ -177,7 +177,7 @@
     const playerName = getName();
     if (!playerName) return false;
     const numericScore = Math.max(0, Math.floor(Number(score) || 0));
-    try {
+    if (game !== "ping-pong") {
       const query = new URLSearchParams({
         select: "player_name,score",
         game: `eq.${game}`,
@@ -191,32 +191,35 @@
           Authorization: `Bearer ${SUPABASE_KEY}`
         }
       });
-      if (!existingResponse.ok) throw new Error("Persönlicher Rekord konnte nicht geprüft werden");
+      if (!existingResponse.ok) {
+        throw new Error(`Persönlicher Rekord konnte nicht geprüft werden (HTTP ${existingResponse.status})`);
+      }
       const existingScores = await existingResponse.json();
       const personalBest = existingScores.length
         ? Number(existingScores[0].score) || 0
         : -1;
       if (numericScore <= personalBest) return true;
-
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/game_scores`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({
-          game,
-          player_name: playerName,
-          score: numericScore
-        })
-      });
-      if (!response.ok) throw new Error("Punktzahl konnte nicht gespeichert werden");
-      return true;
-    } catch {
-      return false;
     }
+
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/game_scores`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        game,
+        player_name: playerName,
+        score: numericScore
+      })
+    });
+    if (!response.ok) {
+      const details = await response.text();
+      throw new Error(`HTTP ${response.status}${details ? `: ${details}` : ""}`);
+    }
+    return true;
   }
 
   window.MiloLeaderboard = {
@@ -274,10 +277,19 @@
         resultScore.hidden = false;
         resultScore.textContent = `${formatScore(numericScore)} Punkte`;
         endActions.hidden = false;
-        const scoreSaved = await submitScore(game, numericScore);
+        let scoreSaved = false;
+        let saveError;
+        try {
+          scoreSaved = await submitScore(game, numericScore);
+        } catch (error) {
+          saveError = error;
+          console.error("Ergebnis konnte nicht gespeichert werden:", error);
+        }
         await fetchLeaderboard(game);
         if (!scoreSaved) {
-          status.textContent = "Dein Ergebnis konnte nicht gespeichert werden.";
+          status.textContent = saveError
+            ? `Dein Ergebnis konnte nicht gespeichert werden (${saveError.message}).`
+            : "Dein Ergebnis konnte nicht gespeichert werden.";
           status.hidden = false;
         }
         overlay.classList.add("is-open");
